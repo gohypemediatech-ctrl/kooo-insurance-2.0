@@ -3,8 +3,6 @@
 import { useRef } from "react";
 import Image from "next/image";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { KoooLogo } from "@/components/brand/kooo-logo";
-import { CornerDots } from "@/components/ui/corner-dots";
 import { CtaLink } from "@/components/ui/cta-link";
 import { SplitReveal } from "@/components/motion/split-reveal";
 import { cn } from "@/lib/utils";
@@ -30,13 +28,13 @@ export function CtaBand({ title, text, label = "Let’s Talk Insurance", href = 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           "[data-cta-frame]",
-          { scale: 0.86 },
-          { scale: 1, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top 15%", scrub: 0.8 } },
+          { scale: 0.94 },
+          { scale: 1, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top 20%", scrub: 0.8 } },
         );
         gsap.fromTo(
           "[data-cta-img]",
-          { yPercent: -10 },
-          { yPercent: 10, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: 0.8 } },
+          { yPercent: -8 },
+          { yPercent: 8, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: 0.8 } },
         );
       });
     },
@@ -44,38 +42,43 @@ export function CtaBand({ title, text, label = "Let’s Talk Insurance", href = 
   );
 
   return (
-    <section ref={ref} className="relative z-10 bg-cloud px-2 py-12 sm:px-3 sm:py-20 md:px-4 md:py-28">
-      <div data-cta-frame className="on-dark relative min-h-[80svh] overflow-hidden bg-navy will-change-transform">
+    <section ref={ref} className="relative z-10 bg-cloud px-3 py-12 sm:px-5 sm:py-16 md:px-6 md:py-24">
+      <div
+        data-cta-frame
+        className="on-dark relative mx-auto max-w-[96rem] overflow-hidden rounded-2xl bg-navy shadow-[0_28px_70px_-32px_rgba(6,20,46,0.55)] will-change-transform md:rounded-3xl"
+      >
         <div data-cta-img className="absolute -inset-y-[12%] inset-x-0">
-          <Image src={image} alt="" fill sizes="100vw" className="object-cover opacity-55" />
+          <Image src={image} alt="" fill sizes="100vw" className="object-cover opacity-45" />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/80 to-navy/20" />
-        <CornerDots inset="1.25rem" className="text-kooo-mint" />
+        <div className="absolute inset-0 bg-gradient-to-br from-navy/95 via-navy/85 to-navy/55" />
+
         <div
           className={cn(
-            "relative min-h-[80svh] gap-16 px-5 py-12 sm:p-8 md:p-14",
-            aside ? "grid items-center gap-10 lg:grid-cols-[1fr_minmax(0,32rem)] lg:gap-16" : "flex flex-col justify-between",
+            "relative mx-auto px-6 py-10 sm:px-10 sm:py-12 md:px-12 md:py-14",
+            aside
+              ? "grid items-center gap-10 lg:grid-cols-[0.95fr_minmax(0,38rem)] lg:gap-12 xl:gap-16"
+              : "flex min-h-[26rem] flex-col items-start justify-center md:min-h-[30rem]",
           )}
         >
-          <div className={cn(aside && "flex h-full flex-col justify-between gap-12")}>
-            <div className="max-w-xl">
-              <SplitReveal as="h2" className="text-[clamp(2.25rem,4.6vw,4.75rem)] leading-[1.04]">
-                {title}
-              </SplitReveal>
-              <SplitReveal className="mt-5 text-base leading-relaxed text-white/80 sm:mt-6 sm:text-lg">{text}</SplitReveal>
-              <CtaLink href={href} variant="mint" className="mt-8 sm:mt-10">
-                {label}
-              </CtaLink>
-            </div>
-            {aside && <KoooLogo wordmarkOnly className="hidden w-[min(40vw,20rem)] text-kooo-mint/90 lg:block" title="" />}
+          <div className={cn(aside ? "max-w-2xl" : "max-w-3xl")}>
+            <SplitReveal
+              as="h2"
+              className="text-[clamp(2rem,3.6vw,3.5rem)] leading-[1.08] tracking-[-0.02em] text-balance text-white"
+            >
+              {title}
+            </SplitReveal>
+            <SplitReveal className="mt-5 max-w-[54ch] text-base leading-relaxed text-white/80 sm:text-lg">
+              {text}
+            </SplitReveal>
+            <CtaLink href={href} variant="mint" className="mt-8">
+              {label}
+            </CtaLink>
           </div>
-          {aside ? (
-            <div className="relative bg-white p-5 text-navy [--heading-color:var(--color-navy)] sm:p-6 md:p-8">
-              <CornerDots inset="-0.6rem" className="text-kooo-mint" />
+
+          {aside && (
+            <div className="relative rounded-2xl bg-white p-5 text-navy shadow-[0_24px_60px_-24px_rgba(6,20,46,0.6)] [--heading-color:var(--color-navy)] sm:p-7">
               {aside}
             </div>
-          ) : (
-            <KoooLogo wordmarkOnly className="w-[min(62vw,26rem)] self-end text-kooo-mint/90" title="" />
           )}
         </div>
       </div>

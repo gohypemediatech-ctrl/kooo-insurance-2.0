@@ -29,9 +29,9 @@ function sizeFor(length: number) {
 }
 
 /**
- * Inner-page title, as on the reference contact/team pages: the words decode
- * from dots side by side in the centre, then slide apart to the screen edges.
- * With an image, a banner then wipes up beneath it and opens to full width on scroll.
+ * Inner-page title: the words rise and decode from dots together as a normal
+ * left-aligned heading. With an image, a banner then wipes up beneath it and
+ * opens to full width on scroll.
  */
 export function PageTitle({ words, intro, heading, image, tags }: PageTitleProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -60,26 +60,13 @@ export function PageTitle({ words, intro, heading, image, tags }: PageTitleProps
     () => {
       const el = ref.current;
       if (!el || !ready || prefersReducedMotion()) return;
-      const parts = gsap.utils.toArray<HTMLElement>("[data-part]", el);
       const inners = gsap.utils.toArray<HTMLElement>("[data-part-inner]", el);
       inners.forEach((inner) => (inner.style.width = `${inner.offsetWidth}px`)); // steady while decoding
 
-      // Desktop: start with both halves side by side in the centre.
-      const row = el.querySelector("h1")!.getBoundingClientRect();
-      const [a, b] = parts.map((p) => p.getBoundingClientRect());
-      const gap = parseFloat(getComputedStyle(parts[0]).fontSize) * 0.26;
-      const spread = window.innerWidth >= 768 && a.width + gap + b.width <= row.width;
-      if (spread) {
-        const startA = row.left + (row.width - (a.width + gap + b.width)) / 2;
-        gsap.set(parts[0], { x: startA - a.left });
-        gsap.set(parts[1], { x: startA + a.width + gap - b.left });
-      }
-
       const tl = gsap.timeline({ delay: 0.05 });
       inners.forEach((inner, i) => {
-        tl.to(inner, { yPercent: 0, duration: 0.7, ease: "power4.out" }, i * 0.32).add(scrambleIn(inner, words[i], 0.8), i * 0.32);
+        tl.to(inner, { yPercent: 0, duration: 0.7, ease: "power4.out" }, i * 0.2).add(scrambleIn(inner, words[i], 0.8), i * 0.2);
       });
-      if (spread) tl.to(parts, { x: 0, duration: 1.2, ease: "expo.inOut" }, "+=0.15");
       tl.call(() => gsap.set(inners, { clearProps: "width" }));
 
       if (image) {
@@ -93,8 +80,8 @@ export function PageTitle({ words, intro, heading, image, tags }: PageTitleProps
     { dependencies: [ready], scope: ref },
   );
 
-  const part = (i: number, extra?: string) => (
-    <span data-part className={cn("block will-change-transform", extra)}>
+  const part = (i: number) => (
+    <span data-part className="block">
       <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
         {/* React does not manage this text node; the scramble effect rewrites it. */}
         <span data-part-inner className="inline-block whitespace-nowrap" dangerouslySetInnerHTML={{ __html: words[i] }} />
@@ -110,11 +97,11 @@ export function PageTitle({ words, intro, heading, image, tags }: PageTitleProps
           image ? "gap-10 pb-10 md:gap-14 md:pb-14" : "min-h-[80svh] gap-16 pb-12",
         )}
       >
-        <h1 className={cn("flex flex-col font-heading leading-[0.98] text-navy md:flex-row md:justify-between", sizeFor(words.join(" ").length))}>
+        <h1 className={cn("flex flex-wrap items-baseline gap-x-[0.26em] font-heading leading-[0.98] text-navy", sizeFor(words.join(" ").length))}>
           <span className="sr-only">{heading ?? words.join(" ")}</span>
           <span aria-hidden className="contents">
             {part(0)}
-            {part(1, "self-end md:self-auto")}
+            {part(1)}
           </span>
         </h1>
         <div className="flex items-end justify-between gap-8">

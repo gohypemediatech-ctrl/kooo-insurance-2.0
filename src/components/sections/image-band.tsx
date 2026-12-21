@@ -4,7 +4,6 @@ import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { CornerDots } from "@/components/ui/corner-dots";
 import { SplitReveal } from "@/components/motion/split-reveal";
 import { RotatingLink } from "@/components/sections/rotating-link";
 import { RollText } from "@/components/motion/roll-text";
@@ -43,7 +42,6 @@ export function ImageBand({ image, title, text, link, rotating }: ImageBandProps
       <div className="absolute inset-0 bg-gradient-to-t from-navy/95 via-navy/35 to-navy/10" />
       {/* Extra shade behind the mid-height rotating line so it reads over bright photos. */}
       {rotating && <div className="absolute inset-0 bg-navy/45" />}
-      <CornerDots inset="1.5rem" className="text-kooo-mint" />
 
       {rotating && (
         <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 md:inset-x-10">

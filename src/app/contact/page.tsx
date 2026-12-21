@@ -5,7 +5,6 @@ import { ImageBand } from "@/components/sections/image-band";
 import { Accordion } from "@/components/sections/accordion";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitReveal } from "@/components/motion/split-reveal";
-import { CornerDots } from "@/components/ui/corner-dots";
 import { ContactForm } from "./contact-form";
 
 export const metadata: Metadata = {
@@ -84,8 +83,7 @@ export default function ContactPage() {
             </SplitReveal>
             <p className="mt-6 max-w-sm text-lg leading-relaxed text-muted-foreground">{contactPage.subtitle}</p>
           </div>
-          <Reveal className="relative bg-white p-6 md:p-10">
-            <CornerDots inset="-0.6rem" className="text-kooo-green-dark" />
+          <Reveal className="relative rounded-2xl bg-white p-6 md:p-10">
             <ContactForm />
           </Reveal>
         </div>

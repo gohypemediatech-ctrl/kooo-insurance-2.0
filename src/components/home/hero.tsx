@@ -1,14 +1,19 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { gsap, scrambleIn, useGSAP } from "@/lib/gsap";
 import { prefersReducedMotion, useUi } from "@/lib/ui-store";
-import { categories, home } from "@/content/site";
+import { cn } from "@/lib/utils";
+import { home } from "@/content/site";
+
+// KOO_no_watermark.mp4 fades in its own "KOOO INSURANCE / Protect your tomorrow, today."
+// end card starting around 9.0s; hide the overlay tagline just before to avoid double text.
+const VIDEO_TITLE_START_SECONDS = 8.4;
 
 /**
  * Full-bleed video hero. The video fills the screen edge to edge; the tagline
- * sits in the bottom-left corner and the category names run along the bottom,
- * both in soft white over a dark fade so the video stays the focus.
+ * sits in the bottom-left corner in soft white over a dark fade so the video
+ * stays the focus.
  *
  * Intro: the video settles from a slight zoom while each word rises and
  * decodes from dots.
@@ -16,6 +21,7 @@ import { categories, home } from "@/content/site";
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const ready = useUi((s) => s.ready);
+  const [hideTagline, setHideTagline] = useState(false);
   const words = home.hero.words;
 
   // Hidden until the intro plays.
@@ -26,7 +32,6 @@ export function Hero() {
         return;
       }
       gsap.set("[data-word-inner]", { yPercent: 105 });
-      gsap.set("[data-hero-label]", { opacity: 0, y: 12 });
     },
     { scope: ref },
   );
@@ -44,7 +49,7 @@ export function Hero() {
       inners.forEach((inner, i) => {
         tl.to(inner, { yPercent: 0, duration: 0.8, ease: "power4.out" }, 0.3 + i * 0.2).add(scrambleIn(inner, words[i], 0.85), 0.3 + i * 0.2);
       });
-      tl.to("[data-hero-label]", { opacity: 1, y: 0, duration: 0.6, stagger: 0.07, ease: "power3.out" }, "-=0.5").call(() => {
+      tl.call(() => {
         gsap.set(inners, { clearProps: "width" });
         // The mask is only needed while words slide in; drop it so no letter tail gets clipped.
         gsap.set("[data-word-mask]", { overflow: "visible" });
@@ -78,13 +83,20 @@ export function Hero() {
           playsInline
           preload="auto"
           aria-hidden
+          onTimeUpdate={(e) => {
+            const shouldHide = e.currentTarget.currentTime >= VIDEO_TITLE_START_SECONDS;
+            setHideTagline((prev) => (prev === shouldHide ? prev : shouldHide));
+          }}
         />
         {/* Dark fade at the bottom so the white text reads over any frame. */}
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/75 via-navy/15 to-transparent" />
 
         <div
           aria-hidden
-          className="absolute bottom-4 left-4 font-heading text-[clamp(1.4rem,4.5vw,4.75rem)] leading-[1.05] text-white/85 md:bottom-[11svh] md:left-8"
+          className={cn(
+            "absolute bottom-4 left-4 font-heading text-[clamp(1.4rem,4.5vw,4.75rem)] leading-[1.05] text-white/85 transition-[opacity,transform] duration-500 ease-out md:bottom-[11svh] md:left-8",
+            hideTagline && "pointer-events-none translate-y-2 opacity-0",
+          )}
         >
           <div className="flex gap-[0.24em]">
             {word(0)}
@@ -96,11 +108,6 @@ export function Hero() {
           </div>
         </div>
       </div>
-      <ul className="absolute inset-x-0 bottom-0 hidden justify-between px-8 pb-5 font-button text-sm uppercase tracking-wider text-white/70 md:flex">
-        {categories.map((c) => (
-          <li key={c.slug} data-hero-label>{c.shortName}</li>
-        ))}
-      </ul>
     </section>
   );
 }

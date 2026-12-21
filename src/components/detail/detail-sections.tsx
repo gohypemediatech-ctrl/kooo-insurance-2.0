@@ -6,7 +6,6 @@ import { Reveal } from "@/components/motion/reveal";
 import { ImageReveal } from "@/components/motion/image-reveal";
 import { ParallaxImage } from "@/components/motion/parallax-image";
 import { ArrowBox } from "@/components/ui/arrow-box";
-import { CornerDots } from "@/components/ui/corner-dots";
 import { Accordion } from "@/components/sections/accordion";
 import { cn } from "@/lib/utils";
 
@@ -37,9 +36,7 @@ export function Statement({ label, text, image }: { label: string; text: string;
               <h2 className="mb-8 font-sans text-sm uppercase tracking-[0.2em]">{label}</h2>
               <SplitReveal className="font-heading text-[clamp(1.5rem,2.5vw,2.4rem)] leading-[1.3] text-navy">{text}</SplitReveal>
             </div>
-            <ParallaxImage src={image} sizes="(min-width: 1024px) 38vw, 100vw" className="aspect-[4/5] max-lg:aspect-[4/3]">
-              <CornerDots inset="1rem" className="text-kooo-mint" />
-            </ParallaxImage>
+            <ParallaxImage src={image} sizes="(min-width: 1024px) 38vw, 100vw" className="aspect-[4/5] max-lg:aspect-[4/3]" />
           </>
         ) : (
           <>
@@ -115,9 +112,7 @@ export function TileList({
       {image ? (
         <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr] lg:gap-10">
           <div className="lg:sticky lg:top-[14svh] lg:self-start">
-            <ParallaxImage src={image} sizes="(min-width: 1024px) 38vw, 100vw" className="aspect-[16/10] lg:aspect-[4/5]">
-              <CornerDots inset="1rem" className="text-kooo-mint" />
-            </ParallaxImage>
+            <ParallaxImage src={image} sizes="(min-width: 1024px) 38vw, 100vw" className="aspect-[16/10] lg:aspect-[4/5]" />
           </div>
           {tiles}
         </div>
@@ -138,7 +133,6 @@ export function ChecklistPanel({ columns, image }: { columns: { title: string; i
         </div>
       )}
       {image && <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-navy via-navy/85 to-navy" />}
-      <CornerDots inset="1.25rem" className="text-kooo-mint" />
       <div className="relative grid gap-16 lg:grid-cols-2 lg:gap-20">
         {columns.map((col) => (
           <div key={col.title}>

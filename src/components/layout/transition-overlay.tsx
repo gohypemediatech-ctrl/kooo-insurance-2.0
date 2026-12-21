@@ -4,15 +4,12 @@ import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { prefersReducedMotion, useUi } from "@/lib/ui-store";
-import { KoooLogo } from "@/components/brand/kooo-logo";
-
-const DOTS = ["-left-1 -top-1", "-right-1 -top-1", "-bottom-1 -left-1", "-bottom-1 -right-1"];
+import { SpinBadge } from "@/components/motion/spin-badge";
 
 /**
  * Navy curtain used as the first-load preloader and as the page transition:
- * four corner dots gather into a frame, the Kooo wordmark wipes in, then the
- * curtain lifts. Internal link clicks are intercepted so every navigation
- * plays it.
+ * the rotating Kooo circular badge fades in, then the curtain lifts. Internal
+ * link clicks are intercepted so every navigation plays it.
  */
 export function TransitionOverlay() {
   const router = useRouter();
@@ -23,21 +20,13 @@ export function TransitionOverlay() {
 
   const { contextSafe } = useGSAP({ scope: root });
 
-  // Dots gather into a frame and the wordmark wipes in. `speed` < 1 plays it quicker.
+  // Circular badge scales and fades in. `speed` < 1 plays it quicker.
   const markIn = contextSafe((speed = 1) =>
-    gsap
-      .timeline()
-      .fromTo(
-        "[data-dot]",
-        { x: (i) => (i % 2 ? -46 : 46), y: (i) => (i < 2 ? 28 : -28), opacity: 1 },
-        { x: 0, y: 0, duration: 0.7 * speed, ease: "power3.inOut" },
-      )
-      .fromTo(
-        "[data-mark]",
-        { clipPath: "inset(0% 100% 0% 0%)", y: 6 },
-        { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.7 * speed, ease: "power3.out" },
-        `-=${0.25 * speed}`,
-      ),
+    gsap.timeline().fromTo(
+      "[data-mark]",
+      { scale: 0.78, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.65 * speed, ease: "power3.out" },
+    ),
   );
 
   // Curtain rises from the bottom to cover the current page.
@@ -45,8 +34,7 @@ export function TransitionOverlay() {
     gsap
       .timeline()
       .set("[data-curtain]", { visibility: "visible", yPercent: 100 })
-      .set("[data-dot]", { opacity: 0 })
-      .set("[data-mark]", { clipPath: "inset(0% 100% 0% 0%)" })
+      .set("[data-mark]", { scale: 0.78, opacity: 0 })
       .to("[data-curtain]", { yPercent: 0, duration: 0.7, ease: "power4.inOut" })
       .add(markIn(0.65), "-=0.2"),
   );
@@ -146,12 +134,9 @@ export function TransitionOverlay() {
         data-curtain
         className="pointer-events-auto absolute inset-0 flex items-center justify-center bg-navy text-kooo-mint will-change-transform"
       >
-        <div data-overlay-content className="relative h-20 w-32">
-          {DOTS.map((pos) => (
-            <span key={pos} data-dot className={`absolute size-1.5 bg-kooo-mint ${pos}`} />
-          ))}
-          <div data-mark className="absolute inset-x-4 top-1/2 -translate-y-1/2" style={{ clipPath: "inset(0% 100% 0% 0%)" }}>
-            <KoooLogo wordmarkOnly className="w-full" title="" />
+        <div data-overlay-content className="relative">
+          <div data-mark style={{ opacity: 0 }}>
+            <SpinBadge className="size-36 md:size-44" />
           </div>
         </div>
       </div>

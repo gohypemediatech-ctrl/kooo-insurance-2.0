@@ -5,7 +5,6 @@ import { NumberedRows } from "@/components/sections/numbered-rows";
 import { ImageBand } from "@/components/sections/image-band";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitReveal } from "@/components/motion/split-reveal";
-import { CornerDots } from "@/components/ui/corner-dots";
 import { ChecklistPanel, PageFaqs } from "@/components/detail/detail-sections";
 import { Breadcrumbs } from "@/components/detail/breadcrumbs";
 import { JsonLd, breadcrumbLd, faqLd } from "@/components/detail/json-ld";
@@ -104,8 +103,7 @@ export default function ClaimsPage() {
               Fill in what you can. Only your name, contact details and a short description are needed to get started.
             </p>
           </div>
-          <Reveal className="relative bg-white p-6 md:p-10">
-            <CornerDots inset="-0.6rem" className="text-kooo-green-dark" />
+          <Reveal className="relative rounded-2xl bg-white p-6 md:p-10">
             <ClaimForm />
           </Reveal>
         </div>

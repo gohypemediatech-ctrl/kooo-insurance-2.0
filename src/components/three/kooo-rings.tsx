@@ -18,9 +18,9 @@ function Rings({ color }: { color: string }) {
 
   return (
     <group ref={group}>
-      {[-1.25, 0, 1.6].map((x, i) => (
-        <Float key={x} speed={1.5 + i * 0.3} rotationIntensity={0.4} floatIntensity={0.6}>
-          <mesh position={[x, 0, i === 1 ? 0.15 : 0]} rotation={[0, i === 1 ? 0.35 : -0.15, 0]}>
+      {[-1.05, 0, 1.05].map((x, i) => (
+        <Float key={x} speed={1.4 + i * 0.25} rotationIntensity={0.3} floatIntensity={0.35}>
+          <mesh position={[x, 0, i === 1 ? 0.14 : 0]} rotation={[0, i === 1 ? 0.3 : -0.15, 0]}>
             <torusGeometry args={[1, 0.07, 32, 128]} />
             <meshStandardMaterial color={color} metalness={0.55} roughness={0.3} />
           </mesh>
@@ -39,7 +39,7 @@ type KoooRingsProps = {
 export default function KoooRings({ color = "#0a1f44", active = true }: KoooRingsProps) {
   return (
     <Canvas
-      camera={{ position: [0, 0, 6], fov: 40 }}
+      camera={{ position: [0, 0, 6.8], fov: 40 }}
       dpr={[1, 2]}
       gl={{ alpha: true, antialias: true }}
       frameloop={active ? "always" : "never"}

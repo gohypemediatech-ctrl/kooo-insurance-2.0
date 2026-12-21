@@ -46,15 +46,15 @@ export default function Home() {
       <Testimonials title="Client" accent="reviews" />
       <InsurersGrid />
       <CtaBand
-        title="Claims support"
-        text="Need to make a claim? Have your policy number and a short description of what happened ready. Contact Kooo to discuss the next step, and check your policy documents for your insurer’s claims contact details."
+        title="Talk to us about your insurance"
+        text="Tell us about your business or personal cover needs. We’ll talk through the options available and help you move forward with confidence."
         label={`Call ${contact.phone}`}
         href={contact.phoneHref}
         aside={
           <>
-            <h3 className="mb-1 text-2xl md:text-3xl">Start a claim enquiry</h3>
-            <p className="mb-6 text-muted-foreground">Leave your details and we will be in touch about the next step.</p>
-            <ContactForm variant="compact" insuranceType="Claim" messageLabel="Policy number and what happened" submitLabel="Send" />
+            <h3 className="mb-1 text-2xl md:text-3xl">Request a quote</h3>
+            <p className="mb-4 text-sm text-muted-foreground sm:text-base">Leave your details and our team will be in touch.</p>
+            <ContactForm dense messageLabel="What would you like to insure?" submitLabel="Request a quote" />
           </>
         }
       />

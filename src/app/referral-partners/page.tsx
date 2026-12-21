@@ -5,7 +5,6 @@ import { NumberedRows } from "@/components/sections/numbered-rows";
 import { ListRows } from "@/components/sections/list-rows";
 import { Reveal } from "@/components/motion/reveal";
 import { SplitReveal } from "@/components/motion/split-reveal";
-import { CornerDots } from "@/components/ui/corner-dots";
 import { ChecklistPanel, SectionIntro, TileList } from "@/components/detail/detail-sections";
 import { Breadcrumbs } from "@/components/detail/breadcrumbs";
 import { JsonLd, breadcrumbLd } from "@/components/detail/json-ld";
@@ -98,8 +97,7 @@ export default function ReferralPartnersPage() {
               .
             </p>
           </div>
-          <Reveal className="relative bg-white p-6 md:p-10">
-            <CornerDots inset="-0.6rem" className="text-kooo-green-dark" />
+          <Reveal className="relative rounded-2xl bg-white p-6 md:p-10">
             <ReferralForm />
           </Reveal>
         </div>
