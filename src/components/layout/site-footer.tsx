@@ -104,7 +104,7 @@ export function SiteFooter() {
                   </a>
                 </div>
                 <div>
-                  <p className="mb-1 text-white/70">Visit us</p>
+                  <p className="mb-1 text-white/70">Office based at</p>
                   <p className="text-white/90">{contact.address}</p>
                 </div>
                 <div className="flex items-end gap-3 lg:items-start">
