@@ -171,19 +171,21 @@ export function PageFaqs({
 }) {
   if (!items.length) return null;
   return (
-    <section className="relative z-10 px-6 py-24 md:px-8 md:py-32">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr]">
-        <div className="lg:sticky lg:top-[14svh] lg:self-start">
-          <SplitReveal as="h2" className="text-[clamp(2.25rem,4.4vw,4.25rem)] leading-[1.05]">
+    <section className="relative z-10 px-6 py-16 md:px-8 md:py-24">
+      <div className="mx-auto grid max-w-[90rem] items-start gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
+        <div className="lg:sticky lg:top-[14svh]">
+          <SplitReveal as="h2" className="text-[clamp(2rem,3.6vw,3.5rem)] leading-[1.05]">
             {title}
           </SplitReveal>
-          {text && <p className="mt-6 max-w-sm text-lg leading-relaxed text-muted-foreground">{text}</p>}
-          <Link href="/faqs" className="mt-6 inline-block border-b border-navy/40 pb-0.5 font-button text-navy transition-colors hover:border-navy">
+          {text && <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground md:text-lg">{text}</p>}
+          <Link href="/faqs" className="mt-4 inline-block border-b border-navy/40 pb-0.5 font-button text-sm text-navy transition-colors hover:border-navy md:text-base">
             More questions in our FAQs
           </Link>
-          {image && <ParallaxImage src={image} sizes="(min-width: 1024px) 36vw, 100vw" className="mt-10 hidden aspect-[4/3] lg:block" />}
+          {image && <ParallaxImage src={image} sizes="(min-width: 1024px) 36vw, 100vw" className="mt-6 hidden aspect-[16/9] rounded-xl lg:block" />}
         </div>
-        <Accordion items={items.map((f) => ({ title: f.question, content: f.answer }))} defaultOpen={0} />
+        <div className="lg:pt-1">
+          <Accordion items={items.map((f) => ({ title: f.question, content: f.answer }))} defaultOpen={0} />
+        </div>
       </div>
     </section>
   );

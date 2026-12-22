@@ -9,9 +9,8 @@ import { cn } from "@/lib/utils";
 
 type Row = { title: string; description: string; href?: string; image?: string };
 
-// Service-style list: title on the left, description on the right, hairline between rows.
-// Linked rows fill with mint on hover. Rows with photos show a preview that follows the
-// cursor on desktop, and a thumbnail on smaller screens.
+// Scannable service-detail cards: numbered badge + title on the left, description on the right.
+// Rows with photos show a preview that follows the cursor on desktop, and a rounded thumbnail on mobile.
 export function ListRows({ items }: { items: Row[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLDivElement>(null);
@@ -23,10 +22,15 @@ export function ListRows({ items }: { items: Row[] }) {
       if (preview.current) gsap.set(preview.current, { xPercent: -50, yPercent: -50, scale: 0.6 });
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>("[data-row]").forEach((row) => {
-          const st = { trigger: row, start: "top 90%", once: true };
-          gsap.from(row.querySelector("[data-line]"), { scaleX: 0, duration: 1.2, ease: "power3.inOut", scrollTrigger: st });
-          gsap.from(row.querySelectorAll("[data-cell]"), { y: 30, opacity: 0, duration: 1, stagger: 0.08, ease: EASE_OUT, scrollTrigger: st });
+        gsap.utils.toArray<HTMLElement>("[data-row]").forEach((row, i) => {
+          gsap.from(row, {
+            y: 20,
+            opacity: 0,
+            duration: 0.65,
+            delay: Math.min(i * 0.04, 0.2),
+            ease: EASE_OUT,
+            scrollTrigger: { trigger: row, start: "top 92%", once: true },
+          });
         });
       });
     },
@@ -47,33 +51,33 @@ export function ListRows({ items }: { items: Row[] }) {
 
   return (
     <div ref={ref} className="relative" onPointerMove={move} onPointerLeave={() => show(null)}>
-      <ul className="border-b border-navy/20">
+      <ul className="space-y-3">
         {items.map((item, i) => {
           const body = (
             <>
-              <span data-line aria-hidden className="absolute inset-x-0 top-0 h-px origin-left bg-navy/25" />
-              {item.href && (
-                <span
-                  aria-hidden
-                  className="absolute inset-0 origin-bottom scale-y-0 bg-kooo-mint transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100"
-                />
-              )}
-              <div data-cell className="relative flex items-center gap-4 md:items-baseline">
-                <span className="w-7 shrink-0 text-sm tabular-nums text-navy/80">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="text-[1.6rem] leading-tight transition-transform duration-500 group-hover:translate-x-2 md:text-[2rem]">{item.title}</h3>
+              <div className="relative flex items-center gap-3.5 md:items-start">
+                <span className="inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-lg bg-navy/[0.06] font-button text-xs font-semibold tabular-nums text-navy transition-colors duration-300 group-hover:bg-navy group-hover:text-white md:mt-0.5">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="font-heading text-xl leading-snug text-navy md:text-[1.45rem]">{item.title}</h3>
                 {item.image && (
-                  <span className="relative ml-auto size-16 shrink-0 overflow-hidden md:hidden">
-                    <Image src={item.image} alt="" fill sizes="64px" className="object-cover" />
+                  <span className="relative ml-auto size-14 shrink-0 overflow-hidden rounded-xl md:hidden">
+                    <Image src={item.image} alt="" fill sizes="56px" className="object-cover" />
                   </span>
                 )}
               </div>
-              <div data-cell className="relative flex items-start justify-between gap-6 pl-10 md:pl-0">
-                <p className="max-w-2xl text-[17px] leading-relaxed text-ink/85 md:text-lg">{item.description}</p>
-                {item.href && <ArrowBox className="hidden md:inline-flex" />}
+              <div className="relative flex items-center justify-between gap-5 pl-[3.35rem] md:pl-0">
+                <p className="max-w-2xl text-[15px] leading-relaxed text-ink/75 md:text-base">{item.description}</p>
+                {item.href && <ArrowBox className="hidden shrink-0 md:inline-flex" />}
               </div>
             </>
           );
-          const rowClass = "group relative grid gap-3 px-1 py-8 outline-none md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-10 md:px-3 md:py-10";
+          const rowClass = cn(
+            "group relative grid gap-2.5 rounded-2xl border border-navy/10 bg-white px-5 py-5 outline-none transition-[border-color,box-shadow,background-color] duration-300 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.35fr)] md:items-center md:gap-8 md:px-7 md:py-6",
+            item.href
+              ? "hover:border-navy/30 hover:shadow-[0_14px_34px_-22px_rgba(10,31,68,0.3)] focus-visible:border-navy focus-visible:ring-2 focus-visible:ring-navy/20"
+              : "hover:border-navy/20 hover:shadow-[0_12px_28px_-24px_rgba(10,31,68,0.22)]",
+          );
           return (
             <li key={item.title} data-row onPointerEnter={(e) => e.pointerType === "mouse" && hasImages && show(item.image ? i : null)}>
               {item.href ? (
@@ -92,7 +96,7 @@ export function ListRows({ items }: { items: Row[] }) {
         <div
           ref={preview}
           aria-hidden
-          className="pointer-events-none absolute left-0 top-0 z-20 hidden h-60 w-80 overflow-hidden opacity-0 shadow-2xl md:block"
+          className="pointer-events-none absolute left-0 top-0 z-20 hidden h-56 w-76 overflow-hidden rounded-2xl opacity-0 shadow-2xl md:block"
         >
           {items.map((item, i) =>
             item.image ? (
@@ -101,7 +105,7 @@ export function ListRows({ items }: { items: Row[] }) {
                 src={item.image}
                 alt=""
                 fill
-                sizes="320px"
+                sizes="304px"
                 className={cn("object-cover transition-[opacity,scale] duration-500", active === i ? "scale-100 opacity-100" : "scale-110 opacity-0")}
               />
             ) : null,

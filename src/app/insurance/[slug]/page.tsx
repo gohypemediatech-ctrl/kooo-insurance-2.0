@@ -49,6 +49,7 @@ export default async function ProductPage({ params }: PageProps<"/insurance/[slu
   });
 
   const [overviewImg, whoImg, panelImg, helpImg, faqImg] = pagePhotos(product.slug, 5, [product.image]);
+  const whoItemImages = pagePhotos(`${product.slug}-who`, product.whoFor.length, [product.image, overviewImg, whoImg, panelImg, helpImg, faqImg]);
 
   return (
     <>
@@ -72,7 +73,13 @@ export default async function ProductPage({ params }: PageProps<"/insurance/[slu
 
       <Statement label="Overview" text={product.overview} image={overviewImg} />
 
-      <TileList title="Who it’s generally for" text={`${product.name} is commonly considered by:`} items={product.whoFor} image={whoImg} />
+      <TileList
+        title="Who it’s generally for"
+        text={`${product.name} is commonly considered by:`}
+        items={product.whoFor}
+        image={whoImg}
+        itemImages={whoItemImages}
+      />
 
       <section className="relative z-10 px-6 pb-24 md:px-8 md:pb-32">
         <SectionIntro title="Common activities and risks" text="Situations that may lead a business to look at this cover." className="mb-10" />
