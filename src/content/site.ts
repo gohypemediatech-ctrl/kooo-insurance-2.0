@@ -67,11 +67,9 @@ export const categories: Category[] = [
       { title: "Directors and Officers Insurance (D&O)", description: "Protects directors and senior managers across Australia from personal liability in management-related claims." },
       { title: "Business Interruption Insurance", description: "Provides income replacement if your operations are disrupted by insured events, supporting businesses nationwide." },
       { title: "Commercial Property Insurance", description: "Protects premises, buildings, and physical assets against fire, storm, and accidental damage across Australia." },
-      { title: "Equipment and Machinery Breakdown", description: "Covers sudden breakdown or failure of machinery and equipment across Australia." },
       { title: "Commercial Motor and Fleet Insurance", description: "Protection for business vehicles across Australia, including trucks, utes, vans, and fleets, against accidents, theft, and damage." },
       { title: "Tools and Portable Equipment", description: "Protects tradies and mobile professionals against loss, damage, or theft of tools and equipment nationwide." },
       { title: "Marine Cargo and Transit Insurance", description: "Covers goods and cargo being transported by road, rail, sea, or air, protecting against theft, damage, or loss during transit across Australia and internationally." },
-      { title: "Wineries and Breweries", description: "Insurance for wineries, breweries, and distilleries across Australia, covering production facilities, stock, liability, and equipment." },
     ],
     cta: {
       title: "Ready to Protect Your Business?",

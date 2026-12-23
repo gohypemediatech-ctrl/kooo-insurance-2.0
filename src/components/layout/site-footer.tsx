@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/ui-store";
 import { categories, contact, legal, tagline } from "@/content/site";
 import { industries, industryHref } from "@/content/catalogue";
 import { KoooLogo } from "@/components/brand/kooo-logo";
@@ -22,18 +23,20 @@ const pages = [
 export function SiteFooter() {
   const ref = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const range = { trigger: ref.current, start: "top bottom", end: "bottom bottom", scrub: 0.8 };
-        // The panel grows into its frame and its content settles as the footer scrolls in.
-        gsap.fromTo("[data-footer-panel]", { scale: 0.93 }, { scale: 1, ease: "none", scrollTrigger: range });
-        gsap.fromTo("[data-footer-inner]", { yPercent: -14 }, { yPercent: 0, ease: "none", scrollTrigger: range });
-      });
-    },
-    { scope: ref },
-  );
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    const panel = el.querySelector("[data-footer-panel]");
+    const inner = el.querySelector("[data-footer-inner]");
+
+    const ctx = gsap.context(() => {
+      const range = { trigger: el, start: "top bottom", end: "bottom bottom", scrub: 0.8 };
+      if (panel) gsap.fromTo(panel, { scale: 0.93 }, { scale: 1, ease: "none", scrollTrigger: range });
+      if (inner) gsap.fromTo(inner, { yPercent: -14 }, { yPercent: 0, ease: "none", scrollTrigger: range });
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <footer ref={ref} className="bg-cloud p-2 sm:p-3 md:p-4">
@@ -42,7 +45,7 @@ export function SiteFooter() {
         className="origin-bottom bg-[linear-gradient(115deg,#0a1f44_0%,#ffffff_55%,#eeeeee_100%)] p-2 will-change-transform md:p-2.5"
       >
         <div className="overflow-hidden bg-navy text-white">
-          <div data-footer-inner className="px-5 pb-20 pt-6 will-change-transform md:px-10 md:pb-5 md:pt-8">
+          <div data-footer-inner className="px-5 pb-6 pt-6 will-change-transform md:px-10 md:pb-6 md:pt-8">
             <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-[1.05fr_0.85fr_1fr_1.2fr] lg:gap-8">
               <div className="col-span-2 lg:col-span-1">
                 <KoooLogo className="w-28 text-white md:w-36" />
@@ -177,19 +180,19 @@ export function SiteFooter() {
               </ul>
             </div>
 
-            <div className="mt-6 flex flex-col gap-2 border-t border-white/15 pt-4 text-[11px] uppercase tracking-wider text-white/75 md:text-xs lg:flex-row lg:items-center lg:justify-between">
-              <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
+            <div className="mt-6 flex flex-col gap-3 border-t border-white/15 pt-4 text-[11px] uppercase tracking-wider text-white/75 md:text-xs lg:flex-row lg:items-center lg:justify-between">
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:gap-x-5">
                 {legal.documents.map((doc) => (
-                  <li key={doc.href}>
+                  <li key={doc.href} className="last:col-span-2 sm:last:col-span-1">
                     <a href={doc.href} target="_blank" rel="noopener noreferrer" className="hover:text-kooo-mint">
                       {doc.label}
                     </a>
                   </li>
                 ))}
               </ul>
-              <p>All Rights Reserved | Kooo Insurance</p>
+              <p className="border-t border-white/10 pt-3 text-white/80 lg:border-t-0 lg:pt-0">All Rights Reserved | Kooo Insurance</p>
             </div>
-            <p className="mt-2.5 text-[11px] leading-relaxed text-white/60 md:text-xs">{legal.copyright}</p>
+            <p className="mt-3 text-[11px] leading-relaxed text-white/60 md:text-xs">{legal.copyright}</p>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { generalFaqs } from "@/content/faqs";
 import { Faq } from "@/components/home/faq";
 import { PageTitle } from "@/components/sections/page-title";
 import { CtaBand } from "@/components/sections/cta-band";
+import { QuoteAside } from "@/components/detail/quote-aside";
 import { Breadcrumbs } from "@/components/detail/breadcrumbs";
 import { JsonLd, breadcrumbLd, faqLd } from "@/components/detail/json-ld";
 
@@ -28,7 +29,7 @@ export default function FaqsPage() {
         tags={["Using a broker", "Quotes", "Claims", "Documents"]}
       />
       <Faq lead="Search" accent="our FAQs" items={generalFaqs} fallback={{ label: "Ask our team directly", href: "/contact" }} />
-      <CtaBand title="Still have a question?" text="Our team is happy to help. Call us or send an enquiry." />
+      <CtaBand title="Still have a question?" text="Our team is happy to help. Call us or send an enquiry." aside={<QuoteAside />} />
     </>
   );
 }

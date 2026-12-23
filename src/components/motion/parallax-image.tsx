@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/ui-store";
 import { cn } from "@/lib/utils";
 
 type ParallaxImageProps = {
@@ -18,29 +19,28 @@ type ParallaxImageProps = {
 };
 
 /**
- * Photo that wipes up into view, then drifts inside its frame as the page
- * scrolls (parallax). Children are laid over the photo.
+ * Photo that sits cleanly in frame (always visible) and drifts smoothly inside
+ * its frame as the page scrolls (parallax). Children are laid over the photo.
  */
 export function ParallaxImage({ src, alt = "", sizes, className, strength = 10, shade, children }: ParallaxImageProps) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap
-          .timeline({ scrollTrigger: { trigger: ref.current, start: "top 88%", once: true } })
-          .fromTo(ref.current, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.inOut" })
-          .fromTo("[data-px-zoom]", { scale: 1.35 }, { scale: 1, duration: 2, ease: "expo.out" }, 0);
-        gsap.fromTo(
-          "[data-px-move]",
-          { yPercent: -strength },
-          { yPercent: strength, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: 0.8 } },
-        );
-      });
-    },
-    { scope: ref },
-  );
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    const move = el.querySelector("[data-px-move]");
+    if (!move) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        move,
+        { yPercent: -strength },
+        { yPercent: strength, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.8 } },
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [strength]);
 
   return (
     <div ref={ref} className={cn("relative overflow-hidden bg-navy", className)}>

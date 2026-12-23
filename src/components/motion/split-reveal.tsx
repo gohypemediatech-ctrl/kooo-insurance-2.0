@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { gsap, SplitText, useGSAP, EASE_OUT } from "@/lib/gsap";
-import { useUi } from "@/lib/ui-store";
+import { useEffect, useRef } from "react";
+import { gsap, SplitText, EASE_OUT } from "@/lib/gsap";
+import { prefersReducedMotion, useUi } from "@/lib/ui-store";
 
 type Tag = "p" | "h1" | "h2" | "h3" | "span" | "div";
 
@@ -30,31 +30,56 @@ export function SplitReveal({
   const ref = useRef<HTMLElement>(null);
   const ready = useUi((s) => s.ready);
 
-  useGSAP(
-    () => {
-      const el = ref.current;
-      if (!el || (trigger === "ready" && !ready)) return;
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const split = SplitText.create(el, {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || (trigger === "ready" && !ready) || prefersReducedMotion()) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.height === 0) return;
+
+    let split: SplitText | undefined;
+    let io: IntersectionObserver | undefined;
+    const ctx = gsap.context(() => {}, el);
+
+    const animate = () => {
+      ctx.add(() => {
+        split = SplitText.create(el, {
           type: "lines",
           mask: "lines",
           autoSplit: true,
           onSplit: (self) =>
             gsap.from(self.lines, {
-              yPercent: 110,
-              duration: 1.1,
+              yPercent: 100,
+              duration: 0.9,
               delay,
               stagger,
               ease: EASE_OUT,
-              scrollTrigger: trigger === "scroll" ? { trigger: el, start: "top 88%", once: true } : undefined,
             }),
         });
-        return () => split.revert();
       });
-    },
-    { dependencies: [ready, trigger], scope: ref },
-  );
+    };
+
+    if (trigger === "ready" || rect.top < window.innerHeight * 0.95) {
+      animate();
+    } else {
+      let played = false;
+      io = new IntersectionObserver(
+        (entries) => {
+          if (played || !entries.some((entry) => entry.isIntersecting)) return;
+          played = true;
+          io?.disconnect();
+          animate();
+        },
+        { rootMargin: "0px 0px -4% 0px", threshold: 0.01 },
+      );
+      io.observe(el);
+    }
+
+    return () => {
+      io?.disconnect();
+      split?.revert();
+      ctx.revert();
+    };
+  }, [ready, trigger, delay, stagger]);
 
   return (
     // Hidden until the reveal starts so lines never flash in place first.

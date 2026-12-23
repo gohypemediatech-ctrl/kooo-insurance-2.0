@@ -83,9 +83,10 @@ function SectionLabel({ children }: { children: string }) {
   );
 }
 
-function InsuranceSelect({ dense }: { dense?: boolean }) {
+function InsuranceSelect({ dense, defaultValue = "" }: { dense?: boolean; defaultValue?: string }) {
+  const matched = contactPage.insuranceTypes.includes(defaultValue) ? defaultValue : "";
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(matched);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -146,7 +147,11 @@ function InsuranceSelect({ dense }: { dense?: boolean }) {
         <ul
           role="listbox"
           aria-label="Type of Insurance"
-          className="absolute inset-x-0 top-full z-30 mt-2 max-h-60 overflow-y-auto rounded-xl border border-navy/15 bg-white p-1.5 shadow-[0_18px_40px_-16px_rgba(10,31,68,0.35)]"
+          data-lenis-prevent
+          className={cn(
+            "absolute inset-x-0 z-30 rounded-xl border border-navy/15 bg-white p-1.5 shadow-[0_18px_40px_-16px_rgba(10,31,68,0.35)]",
+            dense ? "bottom-full mb-2" : "top-full mt-2",
+          )}
         >
           {contactPage.insuranceTypes.map((type) => {
             const selected = type === value;
@@ -159,7 +164,7 @@ function InsuranceSelect({ dense }: { dense?: boolean }) {
                     setOpen(false);
                   }}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors",
+                    "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-sm transition-colors",
                     selected
                       ? "bg-navy text-white"
                       : "text-navy hover:bg-navy/[0.06]",
@@ -312,7 +317,7 @@ export function ContactForm({
             dense={dense}
           />
 
-          <InsuranceSelect dense={dense} />
+          <InsuranceSelect dense={dense} defaultValue={insuranceType} />
         </div>
       )}
 

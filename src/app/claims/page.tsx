@@ -64,16 +64,16 @@ export default function ClaimsPage() {
       <Breadcrumbs items={crumbs} />
       <PageTitle words={["Claims", "Support"]} intro={intro} image="/images/photos/claims-hero.jpg" tags={["Help at every step", "Australia-wide"]} />
 
-      <section className="relative z-10 px-6 pb-24 md:px-8 md:pb-32">
-        <div className="grid gap-10 border-t border-navy/20 pt-12 lg:grid-cols-[1fr_1.3fr]">
-          <h2 className="font-sans text-sm uppercase tracking-[0.2em]">Contact our claims team</h2>
-          <Reveal stagger={0.1} className="space-y-5">
-            <a href={`mailto:${contact.claimsEmail}`} className="group flex items-center gap-4 font-heading text-[clamp(1.5rem,3vw,2.8rem)] text-navy">
-              <span aria-hidden className="size-1.5 shrink-0 bg-kooo-green-dark" />
+      <section className="relative z-10 px-6 pb-16 pt-12 md:px-8 md:pb-24 md:pt-16">
+        <div className="mx-auto grid max-w-[90rem] gap-8 border-t border-navy/15 pt-10 lg:grid-cols-[1fr_1.3fr]">
+          <h2 className="font-button text-xs font-semibold uppercase tracking-[0.2em] text-navy/60">Contact our claims team</h2>
+          <Reveal stagger={0.1} className="space-y-4">
+            <a href={`mailto:${contact.claimsEmail}`} className="group flex items-center gap-3.5 font-heading text-[clamp(1.4rem,2.6vw,2.4rem)] text-navy">
+              <span aria-hidden className="size-2 shrink-0 rounded-full bg-navy/40" />
               <span className="break-all border-b border-transparent transition-colors group-hover:border-navy">{contact.claimsEmail}</span>
             </a>
-            <a href={contact.phoneHref} className="group flex items-center gap-4 font-heading text-[clamp(1.5rem,3vw,2.8rem)] text-navy">
-              <span aria-hidden className="size-1.5 shrink-0 bg-kooo-green-dark" />
+            <a href={contact.phoneHref} className="group flex items-center gap-3.5 font-heading text-[clamp(1.4rem,2.6vw,2.4rem)] text-navy">
+              <span aria-hidden className="size-2 shrink-0 rounded-full bg-navy/40" />
               <span className="border-b border-transparent transition-colors group-hover:border-navy">{contact.phone}</span>
             </a>
             <a href="#notify" className="inline-block border-b border-navy/40 pb-0.5 font-button text-navy transition-colors hover:border-navy">
@@ -93,13 +93,13 @@ export default function ClaimsPage() {
         ]}
       />
 
-      <section id="notify" className="relative z-10 scroll-mt-24 px-6 py-24 md:px-8 md:py-32">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr]">
-          <div>
-            <SplitReveal as="h2" className="text-[clamp(2.25rem,4.4vw,4.25rem)] leading-[1.05]">
+      <section id="notify" className="relative z-10 scroll-mt-24 px-6 py-16 md:px-8 md:py-24">
+        <div className="mx-auto grid max-w-[90rem] items-start gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-12">
+          <div className="lg:sticky lg:top-[16svh]">
+            <SplitReveal as="h2" className="text-[clamp(1.85rem,3.6vw,3.5rem)] leading-[1.08]">
               Notify us of a claim
             </SplitReveal>
-            <p className="mt-6 max-w-sm text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground sm:text-lg">
               Fill in what you can. Only your name, contact details and a short description are needed to get started.
             </p>
           </div>

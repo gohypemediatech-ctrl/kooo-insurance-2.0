@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { gsap, scrambleIn, useGSAP } from "@/lib/gsap";
+import { useEffect, useRef, useState } from "react";
+import { gsap, scrambleIn } from "@/lib/gsap";
 import { prefersReducedMotion, useUi } from "@/lib/ui-store";
 import { cn } from "@/lib/utils";
 import { home } from "@/content/site";
@@ -25,38 +25,42 @@ export function Hero() {
   const words = home.hero.words;
 
   // Hidden until the intro plays.
-  useGSAP(
-    () => {
+  useEffect(() => {
+    const section = ref.current;
+    if (!section) return;
+    const ctx = gsap.context(() => {
       if (prefersReducedMotion()) {
-        gsap.set("[data-word-mask]", { overflow: "visible" });
+        gsap.set(section.querySelectorAll("[data-word-mask]"), { overflow: "visible" });
         return;
       }
-      gsap.set("[data-word-inner]", { yPercent: 105 });
-    },
-    { scope: ref },
-  );
+      gsap.set(section.querySelectorAll("[data-word-inner]"), { yPercent: 105 });
+    }, section);
+    return () => ctx.revert();
+  }, []);
 
-  useGSAP(
-    () => {
-      const section = ref.current;
-      if (!section || !ready || prefersReducedMotion()) return;
+  useEffect(() => {
+    const section = ref.current;
+    if (!section || !ready || prefersReducedMotion()) return;
 
-      const inners = gsap.utils.toArray<HTMLElement>("[data-word-inner]", section);
+    const ctx = gsap.context(() => {
+      const inners = Array.from(section.querySelectorAll<HTMLElement>("[data-word-inner]"));
       inners.forEach((inner) => (inner.style.width = `${inner.offsetWidth}px`)); // keep width steady while letters decode
 
       const tl = gsap.timeline({ delay: 0.1 });
-      tl.fromTo("[data-film]", { scale: 1.15 }, { scale: 1, duration: 2.2, ease: "power3.out" }, 0);
+      const film = section.querySelector("[data-film]");
+      if (film) tl.fromTo(film, { scale: 1.15 }, { scale: 1, duration: 2.2, ease: "power3.out" }, 0);
       inners.forEach((inner, i) => {
         tl.to(inner, { yPercent: 0, duration: 0.8, ease: "power4.out" }, 0.3 + i * 0.2).add(scrambleIn(inner, words[i], 0.85), 0.3 + i * 0.2);
       });
       tl.call(() => {
         gsap.set(inners, { clearProps: "width" });
         // The mask is only needed while words slide in; drop it so no letter tail gets clipped.
-        gsap.set("[data-word-mask]", { overflow: "visible" });
+        gsap.set(section.querySelectorAll("[data-word-mask]"), { overflow: "visible" });
       });
-    },
-    { dependencies: [ready], scope: ref },
-  );
+    }, section);
+
+    return () => ctx.revert();
+  }, [ready, words]);
 
   const word = (i: number) => (
     <span data-word className="block">

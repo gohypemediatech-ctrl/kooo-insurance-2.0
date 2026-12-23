@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { industries, industryHref } from "@/content/catalogue";
 import { PageTitle } from "@/components/sections/page-title";
 import { CtaBand } from "@/components/sections/cta-band";
+import { QuoteAside } from "@/components/detail/quote-aside";
 import { ImageBand } from "@/components/sections/image-band";
 import { Breadcrumbs } from "@/components/detail/breadcrumbs";
 import { JsonLd, breadcrumbLd } from "@/components/detail/json-ld";
@@ -27,7 +28,7 @@ export default function IndustriesPage() {
         image="/images/photos/industries-hero.jpg"
         tags={[`${industries.length} industries`, "Australia-wide"]}
       />
-      <section className="relative z-10 px-2 py-24 sm:px-3 md:px-4 md:py-32">
+      <section className="relative z-10 px-4 py-14 sm:px-6 md:px-8 md:py-22">
         <PhotoCardGrid cards={industries.map((i) => ({ title: i.name, text: i.summary, href: industryHref(i.slug), image: i.image }))} />
       </section>
       <ImageBand
@@ -36,7 +37,7 @@ export default function IndustriesPage() {
         text="We work with businesses of all kinds across Australia. Tell us what you do and we’ll talk through the options."
         link={{ label: "Contact our team", href: "/contact" }}
       />
-      <CtaBand title="Ready to talk about your business?" text="Request a quote or ask a question. Our team is here to help." label="Request a quote" href="/contact" />
+      <CtaBand title="Ready to talk about your business?" text="Request a quote or ask a question. Our team is here to help." label="Request a quote" href="/contact" aside={<QuoteAside />} />
     </>
   );
 }

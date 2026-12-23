@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/ui-store";
 import { CtaLink } from "@/components/ui/cta-link";
 import { SplitReveal } from "@/components/motion/split-reveal";
 import { cn } from "@/lib/utils";
@@ -22,24 +23,31 @@ type CtaBandProps = {
 export function CtaBand({ title, text, label = "Let’s Talk Insurance", href = "/contact", image = "/images/photos/pexels-327540.jpg", aside }: CtaBandProps) {
   const ref = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    const frame = el.querySelector("[data-cta-frame]");
+    const img = el.querySelector("[data-cta-img]");
+
+    const ctx = gsap.context(() => {
+      if (frame) {
         gsap.fromTo(
-          "[data-cta-frame]",
+          frame,
           { scale: 0.94 },
-          { scale: 1, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top 20%", scrub: 0.8 } },
+          { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 20%", scrub: 0.8 } },
         );
+      }
+      if (img) {
         gsap.fromTo(
-          "[data-cta-img]",
+          img,
           { yPercent: -8 },
-          { yPercent: 8, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: 0.8 } },
+          { yPercent: 8, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.8 } },
         );
-      });
-    },
-    { scope: ref },
-  );
+      }
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section ref={ref} className="relative z-10 bg-cloud px-3 py-12 sm:px-5 sm:py-16 md:px-6 md:py-24">

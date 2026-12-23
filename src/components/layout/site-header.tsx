@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Phone } from "lucide-react";
-import { gsap, useGSAP, EASE_OUT } from "@/lib/gsap";
+import { gsap, EASE_OUT } from "@/lib/gsap";
 import { useUi } from "@/lib/ui-store";
 import { categories, contact, tagline } from "@/content/site";
 import { industries, industryHref } from "@/content/catalogue";
@@ -42,27 +42,31 @@ export function SiteHeader() {
 
   // Explicit four-value insets on both ends (browsers shorten computed clip-paths, which breaks the wipe).
   const hasOpened = useRef(false);
-  useGSAP(
-    () => {
-      const menu = menuRef.current;
-      if (!menu) return;
+  useEffect(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+
+    const ctx = gsap.context(() => {
+      const links = menu.querySelectorAll("[data-menu-link]");
+      const fades = menu.querySelectorAll("[data-menu-fade]");
       if (menuOpen) {
         hasOpened.current = true;
         gsap
           .timeline()
           .set(menu, { visibility: "visible" })
           .fromTo(menu, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "power4.inOut" })
-          .fromTo("[data-menu-link]", { yPercent: 110 }, { yPercent: 0, duration: 0.9, stagger: 0.06, ease: EASE_OUT }, "-=0.35")
-          .fromTo("[data-menu-fade]", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.04 }, "<0.2");
+          .fromTo(links, { yPercent: 110 }, { yPercent: 0, duration: 0.9, stagger: 0.06, ease: EASE_OUT }, "-=0.35")
+          .fromTo(fades, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.04 }, "<0.2");
       } else if (hasOpened.current) {
         gsap
           .timeline()
           .fromTo(menu, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.65, ease: "power3.inOut" })
           .set(menu, { visibility: "hidden" });
       }
-    },
-    { dependencies: [menuOpen], scope: menuRef },
-  );
+    }, menu);
+
+    return () => ctx.revert();
+  }, [menuOpen]);
 
   return (
     <>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { prefersReducedMotion, useUi } from "@/lib/ui-store";
 import { SpinBadge } from "@/components/motion/spin-badge";
 
@@ -18,36 +18,41 @@ export function TransitionOverlay() {
   const pending = useRef<{ path: string; timer: number } | null>(null);
   const busy = useRef(true);
 
-  const { contextSafe } = useGSAP({ scope: root });
+  const q = (selector: string) => root.current?.querySelector(selector) ?? null;
 
   // Circular badge scales and fades in. `speed` < 1 plays it quicker.
-  const markIn = contextSafe((speed = 1) =>
-    gsap.timeline().fromTo(
-      "[data-mark]",
+  const markIn = (speed = 1) => {
+    const mark = q("[data-mark]");
+    return gsap.timeline().fromTo(
+      mark,
       { scale: 0.78, opacity: 0 },
       { scale: 1, opacity: 1, duration: 0.65 * speed, ease: "power3.out" },
-    ),
-  );
+    );
+  };
 
   // Curtain rises from the bottom to cover the current page.
-  const cover = contextSafe(() =>
-    gsap
+  const cover = () => {
+    const curtain = q("[data-curtain]");
+    const mark = q("[data-mark]");
+    return gsap
       .timeline()
-      .set("[data-curtain]", { visibility: "visible", yPercent: 100 })
-      .set("[data-mark]", { scale: 0.78, opacity: 0 })
-      .to("[data-curtain]", { yPercent: 0, duration: 0.7, ease: "power4.inOut" })
-      .add(markIn(0.65), "-=0.2"),
-  );
+      .set(curtain, { visibility: "visible", yPercent: 100 })
+      .set(mark, { scale: 0.78, opacity: 0 })
+      .to(curtain, { yPercent: 0, duration: 0.7, ease: "power4.inOut" })
+      .add(markIn(0.65), "-=0.2");
+  };
 
   // Curtain lifts off the top, uncovering the page.
-  const lift = contextSafe(() =>
-    gsap
+  const lift = () => {
+    const curtain = q("[data-curtain]");
+    const content = q("[data-overlay-content]");
+    return gsap
       .timeline()
-      .to("[data-overlay-content]", { yPercent: -60, opacity: 0, duration: 0.6, ease: "power3.in" })
-      .to("[data-curtain]", { yPercent: -100, duration: 0.9, ease: "power4.inOut" }, "-=0.35")
-      .set("[data-curtain]", { visibility: "hidden", yPercent: 100 })
-      .set("[data-overlay-content]", { yPercent: 0, opacity: 1 }),
-  );
+      .to(content, { yPercent: -60, opacity: 0, duration: 0.6, ease: "power3.in" })
+      .to(curtain, { yPercent: -100, duration: 0.9, ease: "power4.inOut" }, "-=0.35")
+      .set(curtain, { visibility: "hidden", yPercent: 100 })
+      .set(content, { yPercent: 0, opacity: 1 });
+  };
 
   const finish = () => {
     busy.current = false;

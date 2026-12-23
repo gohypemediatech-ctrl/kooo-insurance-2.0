@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { gsap, useGSAP, EASE_OUT } from "@/lib/gsap";
+import { useEffect, useRef } from "react";
+import { gsap, EASE_OUT } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/ui-store";
 import { SplitReveal } from "@/components/motion/split-reveal";
 
 type NumberedRowsProps = {
@@ -17,24 +18,44 @@ type NumberedRowsProps = {
 export function NumberedRows({ title, intro, items }: NumberedRowsProps) {
   const ref = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>("[data-row]").forEach((row, i) => {
-          gsap.from(row, {
-            y: 22,
-            opacity: 0,
-            duration: 0.7,
-            delay: Math.min(i * 0.05, 0.25),
-            ease: EASE_OUT,
-            scrollTrigger: { trigger: row, start: "top 92%", once: true },
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    const rows = Array.from(el.querySelectorAll<HTMLElement>("[data-row]"));
+    if (!rows.length) return;
+
+    const ctx = gsap.context(() => {}, el);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const target = entry.target as HTMLElement;
+          io.unobserve(target);
+          ctx.add(() => {
+            gsap.fromTo(
+              target,
+              { y: 16, opacity: 0.2 },
+              { y: 0, opacity: 1, duration: 0.55, ease: EASE_OUT, clearProps: "transform,opacity" },
+            );
           });
         });
-      });
-    },
-    { scope: ref },
-  );
+      },
+      { rootMargin: "0px 0px -4% 0px", threshold: 0.01 },
+    );
+
+    rows.forEach((row) => {
+      const rect = row.getBoundingClientRect();
+      if (rect.height > 0 && rect.top >= window.innerHeight * 0.92) {
+        io.observe(row);
+      }
+    });
+
+    return () => {
+      io.disconnect();
+      ctx.revert();
+    };
+  }, [items]);
 
   return (
     <section ref={ref} className="relative z-10 bg-cloud px-6 py-16 md:px-8 md:py-24">

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { categories, contact } from "@/content/site";
@@ -28,7 +29,15 @@ export async function generateMetadata({ params }: PageProps<"/insurance/[slug]"
   };
 }
 
-export default async function ProductPage({ params }: PageProps<"/insurance/[slug]">) {
+export default function ProductPage({ params }: PageProps<"/insurance/[slug]">) {
+  return (
+    <Suspense fallback={null}>
+      <ProductContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductContent({ params }: { params: PageProps<"/insurance/[slug]">["params"] }) {
   const product = getProduct((await params).slug);
   if (!product) notFound();
 
@@ -81,9 +90,11 @@ export default async function ProductPage({ params }: PageProps<"/insurance/[slu
         itemImages={whoItemImages}
       />
 
-      <section className="relative z-10 px-6 pb-24 md:px-8 md:pb-32">
-        <SectionIntro title="Common activities and risks" text="Situations that may lead a business to look at this cover." className="mb-10" />
-        <ListRows items={product.risks.map((r) => ({ title: r.title, description: r.text }))} />
+      <section className="relative z-10 px-6 pb-16 md:px-8 md:pb-24">
+        <div className="mx-auto max-w-[90rem]">
+          <SectionIntro title="Common activities and risks" text="Situations that may lead a business to look at this cover." className="mb-8 md:mb-10" />
+          <ListRows items={product.risks.map((r) => ({ title: r.title, description: r.text }))} />
+        </div>
       </section>
 
       <NumberedRows

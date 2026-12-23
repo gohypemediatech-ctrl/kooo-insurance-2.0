@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/ui-store";
 import { cn } from "@/lib/utils";
 
 type ImageRevealProps = {
@@ -12,22 +13,42 @@ type ImageRevealProps = {
   className?: string;
 };
 
-// Photo that wipes up into view and settles from a slight zoom; zooms a touch on group hover.
+// Photo that settles gently from a slight zoom when entering view; zooms a touch on group hover.
 export function ImageReveal({ src, alt = "", sizes, className }: ImageRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap
-          .timeline({ scrollTrigger: { trigger: ref.current, start: "top 88%", once: true } })
-          .fromTo(ref.current, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: "expo.inOut" })
-          .fromTo("img", { scale: 1.3 }, { scale: 1, duration: 1.8, ease: "expo.out" }, 0);
-      });
-    },
-    { scope: ref },
-  );
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    const img = el.querySelector("img");
+    if (!img) return;
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) return;
+
+    let played = false;
+    const ctx = gsap.context(() => {
+      gsap.set(img, { scale: 1.15 });
+    }, el);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (played || !entries.some((entry) => entry.isIntersecting)) return;
+        played = true;
+        io.disconnect();
+        ctx.add(() => {
+          gsap.to(img, { scale: 1, duration: 1.2, ease: "expo.out", clearProps: "transform" });
+        });
+      },
+      { rootMargin: "0px 0px -4% 0px", threshold: 0.01 },
+    );
+    io.observe(el);
+
+    return () => {
+      io.disconnect();
+      ctx.revert();
+    };
+  }, []);
 
   return (
     <div ref={ref} className={cn("relative overflow-hidden bg-navy/10", className)}>

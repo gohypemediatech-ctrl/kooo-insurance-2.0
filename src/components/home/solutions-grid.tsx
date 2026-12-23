@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 import { categories, type Category } from "@/content/site";
 import { cn } from "@/lib/utils";
 
@@ -104,49 +104,49 @@ export function SolutionsGrid() {
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add(horizontalLayout, () => {
-        const section = sectionRef.current!;
-        const track = trackRef.current!;
-        const distance = () => Math.max(0, track.scrollWidth - section.clientWidth);
+  useEffect(() => {
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!section || !track) return;
 
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: () => `+=${distance()}`,
-            pin: true,
-            scrub: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-        tl.to(track, { x: () => -distance(), ease: "none" }, 0);
-        tl.fromTo(progressRef.current, { scaleX: 0 }, { scaleX: 1, ease: "none" }, 0);
+    const mm = gsap.matchMedia(section);
+    mm.add(horizontalLayout, () => {
+      const distance = () => Math.max(0, track.scrollWidth - section.clientWidth);
 
-        gsap.utils.toArray<HTMLElement>("[data-card-img]").forEach((img) => {
-          gsap.fromTo(
-            img,
-            { xPercent: -10 },
-            {
-              xPercent: 10,
-              ease: "none",
-              scrollTrigger: {
-                trigger: img.parentElement,
-                containerAnimation: tl,
-                start: "left right",
-                end: "right left",
-                scrub: true,
-              },
-            },
-          );
-        });
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: () => `+=${distance()}`,
+          pin: true,
+          scrub: 1,
+          invalidateOnRefresh: true,
+        },
       });
-      return () => mm.revert();
-    },
-    { scope: sectionRef },
-  );
+      tl.to(track, { x: () => -distance(), ease: "none" }, 0);
+      if (progressRef.current) tl.fromTo(progressRef.current, { scaleX: 0 }, { scaleX: 1, ease: "none" }, 0);
+
+      Array.from(section.querySelectorAll<HTMLElement>("[data-card-img]")).forEach((img) => {
+        gsap.fromTo(
+          img,
+          { xPercent: -10 },
+          {
+            xPercent: 10,
+            ease: "none",
+            scrollTrigger: {
+              trigger: img.parentElement,
+              containerAnimation: tl,
+              start: "left right",
+              end: "right left",
+              scrub: true,
+            },
+          },
+        );
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
 
   return (
     <section

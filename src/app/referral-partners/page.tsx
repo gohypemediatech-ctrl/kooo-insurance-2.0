@@ -78,15 +78,17 @@ export default function ReferralPartnersPage() {
         ]}
       />
 
-      <section className="relative z-10 px-6 py-24 md:px-8 md:py-32">
-        <SectionIntro title="Insurance we can help with" text="Your clients can come to us for business, trades, transport, industry, specialty and personal insurance." className="mb-10" />
-        <ListRows items={categories.map((c) => ({ title: c.name, description: c.summary, image: c.image }))} />
+      <section className="relative z-10 px-6 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-[90rem]">
+          <SectionIntro title="Insurance we can help with" text="Your clients can come to us for business, trades, transport, industry, specialty and personal insurance." className="mb-8 md:mb-10" />
+          <ListRows items={categories.map((c) => ({ title: c.name, description: c.summary, image: c.image }))} />
+        </div>
       </section>
 
-      <section id="become-a-partner" className="relative z-10 scroll-mt-24 px-6 pb-24 md:px-8 md:pb-32">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr]">
-          <div>
-            <SplitReveal as="h2" className="text-[clamp(2.25rem,4.4vw,4.25rem)] leading-[1.05]">
+      <section id="become-a-partner" className="relative z-10 scroll-mt-24 px-6 pb-16 md:px-8 md:pb-24">
+        <div className="mx-auto grid max-w-[90rem] items-start gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-12">
+          <div className="lg:sticky lg:top-[16svh]">
+            <SplitReveal as="h2" className="text-[clamp(1.85rem,3.6vw,3.5rem)] leading-[1.08]">
               Become a Referral Partner
             </SplitReveal>
             <p className="mt-6 max-w-sm text-lg leading-relaxed text-muted-foreground">

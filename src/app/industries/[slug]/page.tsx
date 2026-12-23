@@ -510,9 +510,11 @@ async function IndustryContent({ params }: { params: PageProps<"/industries/[slu
       />
 
 
-      <section className="relative z-10 px-6 pb-24 md:px-8 md:pb-32">
-        <SectionIntro title="Activities and risks" text="Everyday activities in this industry and the risks that can come with them." className="mb-10" />
-        <ListRows items={industry.risks.map((r) => ({ title: r.title, description: r.text }))} />
+      <section className="relative z-10 px-6 pb-16 md:px-8 md:pb-24">
+        <div className="mx-auto max-w-[90rem]">
+          <SectionIntro title="Activities and risks" text="Everyday activities in this industry and the risks that can come with them." className="mb-8 md:mb-10" />
+          <ListRows items={industry.risks.map((r) => ({ title: r.title, description: r.text }))} />
+        </div>
       </section>
 
       <ImageBand
@@ -550,13 +552,15 @@ async function IndustryContent({ params }: { params: PageProps<"/industries/[slu
         link={{ label: "Claims support", href: "/claims" }}
       />
 
-      <section className="relative z-10 px-6 py-24 md:px-8 md:py-32">
-        <SectionIntro
-          title="Insurance options"
-          text="Cover commonly considered in this industry. Select an option to read more about the insurance itself."
-          className="mb-10"
-        />
-        <ListRows items={insuranceRows} />
+      <section className="relative z-10 px-6 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-[90rem]">
+          <SectionIntro
+            title="Insurance options"
+            text="Cover commonly considered in this industry. Select an option to read more about the insurance itself."
+            className="mb-8 md:mb-10"
+          />
+          <ListRows items={insuranceRows} />
+        </div>
       </section>
 
       <ChecklistPanel

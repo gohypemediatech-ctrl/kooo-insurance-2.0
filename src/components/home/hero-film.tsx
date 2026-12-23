@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/ui-store";
 import { categories, tagline } from "@/content/site";
 import { KoooLogo } from "@/components/brand/kooo-logo";
@@ -15,35 +15,40 @@ import { KoooLogo } from "@/components/brand/kooo-logo";
 export function HeroFilm({ play, delay = 0 }: { play: boolean; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      if (!play) return;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !play) return;
+
+    const ctx = gsap.context(() => {
+      const slides = Array.from(el.querySelectorAll<HTMLElement>("[data-slide]"));
       if (prefersReducedMotion()) {
         // Still frame: the first service photo with its caption.
-        gsap.set(gsap.utils.toArray("[data-slide]")[0] ?? null, { opacity: 1 });
+        if (slides[0]) gsap.set(slides[0], { opacity: 1 });
         return;
       }
-      const slides = gsap.utils.toArray<HTMLElement>("[data-slide]");
+      const bar = el.querySelector("[data-film-bar]");
+      const logo = el.querySelector("[data-film-logo]");
+      const tag = el.querySelector("[data-film-tag]");
       const BEAT = 2.2; // seconds each service is on screen
       const FADE = 1; // crossfade length
       const tl = gsap.timeline({ repeat: -1, delay, defaults: { ease: "sine.inOut" } });
 
       // Brand intro.
-      tl.set("[data-film-bar]", { scaleX: 0 })
-        .set(slides, { opacity: 0 })
-        .fromTo("[data-film-logo]", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "power3.out" })
-        .fromTo("[data-film-tag]", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5 }, "-=0.35")
-        .to({}, { duration: 0.6 });
+      if (bar) tl.set(bar, { scaleX: 0 });
+      tl.set(slides, { opacity: 0 });
+      if (logo) tl.fromTo(logo, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "power3.out" });
+      if (tag) tl.fromTo(tag, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5 }, "-=0.35");
+      tl.to({}, { duration: 0.6 });
 
       // Services crossfade one into the next; each photo keeps zooming slowly through its fade.
       slides.forEach((slide, i) => {
         const at = `slide${i}`;
         const caps = slide.querySelectorAll("[data-cap]");
-        tl.addLabel(at)
-          .fromTo(slide, { opacity: 0 }, { opacity: 1, duration: FADE }, at)
-          .fromTo(slide.querySelector("img"), { scale: 1.12 }, { scale: 1, duration: BEAT + FADE * 2, ease: "none" }, at)
-          .fromTo(caps, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease: "power3.out" }, `${at}+=0.35`)
-          .to("[data-film-bar]", { scaleX: (i + 1) / slides.length, duration: FADE, ease: "power2.inOut" }, at);
+        const img = slide.querySelector("img");
+        tl.addLabel(at).fromTo(slide, { opacity: 0 }, { opacity: 1, duration: FADE }, at);
+        if (img) tl.fromTo(img, { scale: 1.12 }, { scale: 1, duration: BEAT + FADE * 2, ease: "none" }, at);
+        tl.fromTo(caps, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease: "power3.out" }, `${at}+=0.35`);
+        if (bar) tl.to(bar, { scaleX: (i + 1) / slides.length, duration: FADE, ease: "power2.inOut" }, at);
         // Once covered, the previous scene can go (keeps only two layers live).
         if (i > 0) tl.set(slides[i - 1], { opacity: 0 }, `${at}+=${FADE}`);
         tl.to(caps, { opacity: 0, duration: 0.35 }, `${at}+=${BEAT - 0.1}`);
@@ -51,10 +56,12 @@ export function HeroFilm({ play, delay = 0 }: { play: boolean; delay?: number })
       });
 
       // Fade back to the logo for the next loop.
-      tl.to(slides[slides.length - 1], { opacity: 0, duration: FADE }).to("[data-film-bar]", { scaleX: 0, duration: FADE }, "<");
-    },
-    { dependencies: [play], scope: ref },
-  );
+      if (slides.length) tl.to(slides[slides.length - 1], { opacity: 0, duration: FADE });
+      if (bar) tl.to(bar, { scaleX: 0, duration: FADE }, "<");
+    }, el);
+
+    return () => ctx.revert();
+  }, [play, delay]);
 
   return (
     <div ref={ref} data-film className="absolute inset-0 overflow-hidden bg-navy">

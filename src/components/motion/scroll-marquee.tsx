@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { useEffect, useRef } from "react";
+import { gsap } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/ui-store";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,17 +12,20 @@ import { cn } from "@/lib/utils";
 export function ScrollMarquee({ items, className }: { items: string[]; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const st = { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: 0.6 };
-        gsap.fromTo("[data-mq='a']", { xPercent: 0 }, { xPercent: -30, ease: "none", scrollTrigger: st });
-        gsap.fromTo("[data-mq='b']", { xPercent: -30 }, { xPercent: 0, ease: "none", scrollTrigger: st });
-      });
-    },
-    { scope: ref },
-  );
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    const mqA = el.querySelector("[data-mq='a']");
+    const mqB = el.querySelector("[data-mq='b']");
+
+    const ctx = gsap.context(() => {
+      const st = { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 };
+      if (mqA) gsap.fromTo(mqA, { xPercent: 0 }, { xPercent: -30, ease: "none", scrollTrigger: st });
+      if (mqB) gsap.fromTo(mqB, { xPercent: -30 }, { xPercent: 0, ease: "none", scrollTrigger: st });
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
 
   const line = (key: "a" | "b", outline: boolean) => (
     <div data-mq={key} className="flex w-max gap-10 whitespace-nowrap will-change-transform">

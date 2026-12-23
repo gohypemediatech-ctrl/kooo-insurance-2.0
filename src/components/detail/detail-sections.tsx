@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { SplitReveal } from "@/components/motion/split-reveal";
 import { Reveal } from "@/components/motion/reveal";
 import { ImageReveal } from "@/components/motion/image-reveal";
@@ -9,39 +9,49 @@ import { ArrowBox } from "@/components/ui/arrow-box";
 import { Accordion } from "@/components/sections/accordion";
 import { cn } from "@/lib/utils";
 
-// Building blocks shared by the product, industry and support pages. They reuse the
-// home page's motion: split-text headings, rows that draw in, staggered reveals,
-// photos that wipe up into view and drift as you scroll.
+// Building blocks shared by the product, industry and support pages.
+// Built for clear visual hierarchy, full-contrast readable typography, and comfortable mobile sizing.
 
-/** Two-column heading row: large split-reveal title on the left, supporting text on the right. */
+/** Two-column heading row: clear title on the left, supporting text on the right. */
 export function SectionIntro({ title, text, className }: { title: string; text?: string; className?: string }) {
   return (
-    <div className={cn("grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-end md:gap-8", className)}>
-      <SplitReveal as="h2" className="text-[clamp(2.25rem,4.6vw,4.5rem)] leading-[1.04]">
+    <div className={cn("grid gap-4 md:grid-cols-[1fr_1.1fr] md:items-end md:gap-8", className)}>
+      <SplitReveal as="h2" className="text-[clamp(1.85rem,3.6vw,3.25rem)] leading-[1.08]">
         {title}
       </SplitReveal>
-      {text && <SplitReveal className="text-lg leading-relaxed text-muted-foreground">{text}</SplitReveal>}
+      {text && <SplitReveal className="text-base leading-relaxed text-muted-foreground sm:text-lg">{text}</SplitReveal>}
     </div>
   );
 }
 
-/** Small uppercase label beside one large paragraph, with an optional parallax photo. */
+/** Uppercase section label beside clear overview prose, with an optional parallax photo. */
 export function Statement({ label, text, image }: { label: string; text: string; image?: string }) {
   return (
-    <section className="relative z-10 px-6 py-24 md:px-8 md:py-32">
-      <div className={cn("grid gap-10 border-t border-navy/20 pt-12", image ? "lg:grid-cols-[1.5fr_1fr] lg:gap-16" : "lg:grid-cols-[1fr_2.3fr]")}>
+    <section className="relative z-10 px-6 py-14 md:px-8 md:py-22">
+      <div
+        className={cn(
+          "mx-auto grid max-w-[90rem] gap-8 border-t border-navy/15 pt-10",
+          image ? "items-center lg:grid-cols-[1.45fr_1fr] lg:gap-14" : "lg:grid-cols-[1fr_2.3fr]",
+        )}
+      >
         {image ? (
           <>
             <div>
-              <h2 className="mb-8 font-sans text-sm uppercase tracking-[0.2em]">{label}</h2>
-              <SplitReveal className="font-heading text-[clamp(1.5rem,2.5vw,2.4rem)] leading-[1.3] text-navy">{text}</SplitReveal>
+              <h2 className="mb-3 font-button text-xs font-semibold uppercase tracking-[0.2em] text-navy/60 md:mb-4">
+                {label}
+              </h2>
+              <SplitReveal className="max-w-2xl font-body text-base font-normal leading-relaxed text-ink/85 sm:text-lg md:text-xl">
+                {text}
+              </SplitReveal>
             </div>
-            <ParallaxImage src={image} sizes="(min-width: 1024px) 38vw, 100vw" className="aspect-[4/5] max-lg:aspect-[4/3]" />
+            <ParallaxImage src={image} sizes="(min-width: 1024px) 38vw, 100vw" className="aspect-[16/10] rounded-2xl lg:aspect-[4/3]" />
           </>
         ) : (
           <>
-            <h2 className="font-sans text-sm uppercase tracking-[0.2em]">{label}</h2>
-            <SplitReveal className="font-heading text-[clamp(1.5rem,2.7vw,2.6rem)] leading-[1.3] text-navy">{text}</SplitReveal>
+            <h2 className="font-button text-xs font-semibold uppercase tracking-[0.2em] text-navy/60">{label}</h2>
+            <SplitReveal className="max-w-3xl font-body text-base font-normal leading-relaxed text-ink/85 sm:text-lg md:text-xl">
+              {text}
+            </SplitReveal>
           </>
         )}
       </div>
@@ -49,7 +59,7 @@ export function Statement({ label, text, image }: { label: string; text: string;
   );
 }
 
-/** Tiles that fill navy on hover; with an image, a pinned parallax photo sits beside them. */
+/** Clear numbered cards with always-visible descriptions; with an image, a pinned photo sits beside them. */
 export function TileList({
   title,
   text,
@@ -66,7 +76,7 @@ export function TileList({
   itemDetails?: string[];
 }) {
   const tiles = (
-    <Reveal stagger={0.06} className={cn("grid gap-3 sm:grid-cols-2", !image && "lg:grid-cols-3")}>
+    <Reveal stagger={0.05} className={cn("grid gap-4 sm:grid-cols-2", !image && "lg:grid-cols-3")}>
       {items.map((item, i) => {
         const cardImg = itemImages?.[i];
         const cardDetail = itemDetails?.[i];
@@ -74,31 +84,45 @@ export function TileList({
           <div
             key={item}
             className={cn(
-              "group relative flex min-h-28 flex-col justify-between gap-4 overflow-hidden border border-navy/20 p-5 transition-colors duration-500 hover:text-white md:min-h-36 md:p-6",
-              cardImg ? "min-h-52 bg-navy text-white md:min-h-60" : "bg-white/40",
+              "group relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border p-5 transition-[border-color,box-shadow] duration-300 md:p-6",
+              cardImg
+                ? "min-h-56 border-navy/15 bg-navy text-white shadow-sm hover:shadow-lg md:min-h-64"
+                : "min-h-36 border-navy/10 bg-white text-navy hover:border-navy/25 hover:shadow-[0_12px_28px_-20px_rgba(10,31,68,0.25)]",
             )}
           >
             {cardImg && (
               <>
-                <Image src={cardImg} alt="" fill sizes="(min-width: 1024px) 28vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/35 to-navy/20" />
+                <Image
+                  src={cardImg}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 28vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/95 via-navy/70 to-navy/25" />
               </>
             )}
-            <span aria-hidden className="absolute inset-0 origin-bottom scale-y-0 bg-navy transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100" />
-            <div className="relative flex items-start justify-end">
-              <span className={cn("text-sm tabular-nums transition-colors duration-500", cardImg ? "text-white/80 group-hover:text-kooo-mint" : "text-navy/60 group-hover:text-kooo-mint")}>
+
+            <div className="relative flex items-center justify-between">
+              <span
+                className={cn(
+                  "inline-flex rounded-full px-2.5 py-0.5 font-button text-xs font-semibold tabular-nums",
+                  cardImg ? "bg-white/90 text-navy" : "bg-navy/[0.06] text-navy",
+                )}
+              >
                 {String(i + 1).padStart(2, "0")}
               </span>
             </div>
+
             <div className="relative mt-auto space-y-2">
+              <h3 className={cn("font-heading text-xl leading-snug md:text-[1.4rem]", cardImg ? "text-white" : "text-navy")}>
+                {item}
+              </h3>
               {cardDetail && (
-                <p className="translate-y-2 text-sm leading-relaxed text-white/85 opacity-0 transition-[opacity,translate] duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                <p className={cn("text-sm leading-relaxed sm:text-[15px]", cardImg ? "text-white/90" : "text-ink/75")}>
                   {cardDetail}
                 </p>
               )}
-              <span className={cn("block font-heading text-xl leading-snug transition-colors duration-500 md:text-2xl", cardImg ? "text-white" : "text-navy group-hover:text-white")}>
-                {item}
-              </span>
             </div>
           </div>
         );
@@ -107,46 +131,48 @@ export function TileList({
   );
 
   return (
-    <section className="relative z-10 px-6 pb-24 md:px-8 md:pb-32">
-      <SectionIntro title={title} text={text} className="mb-12" />
-      {image ? (
-        <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr] lg:gap-10">
-          <div className="lg:sticky lg:top-[14svh] lg:self-start">
-            <ParallaxImage src={image} sizes="(min-width: 1024px) 38vw, 100vw" className="aspect-[16/10] lg:aspect-[4/5]" />
+    <section className="relative z-10 px-6 pb-16 pt-12 md:px-8 md:pb-24 md:pt-16">
+      <div className="mx-auto max-w-[90rem]">
+        <SectionIntro title={title} text={text} className="mb-8 md:mb-10" />
+        {image ? (
+          <div className="grid gap-6 lg:grid-cols-[0.85fr_1.45fr] lg:gap-10">
+            <div className="lg:sticky lg:top-[14svh] lg:self-start">
+              <ParallaxImage src={image} sizes="(min-width: 1024px) 36vw, 100vw" className="aspect-[16/10] rounded-2xl lg:aspect-[4/5]" />
+            </div>
+            {tiles}
           </div>
-          {tiles}
-        </div>
-      ) : (
-        tiles
-      )}
+        ) : (
+          tiles
+        )}
+      </div>
     </section>
   );
 }
 
-/** Navy panel with two ticked lists side by side; an optional photo drifts behind it. */
+/** Navy panel with two clear checklist cards side by side; an optional photo drifts behind it. */
 export function ChecklistPanel({ columns, image }: { columns: { title: string; intro?: string; items: string[] }[]; image?: string }) {
   return (
-    <section className="on-dark relative z-10 overflow-hidden bg-navy px-6 py-24 md:px-8 md:py-32">
+    <section className="on-dark relative z-10 overflow-hidden bg-navy px-6 py-16 md:px-8 md:py-24">
       {image && (
-        <div aria-hidden className="absolute inset-0 opacity-25 mix-blend-luminosity">
+        <div aria-hidden className="absolute inset-0 opacity-20 mix-blend-luminosity">
           <ParallaxImage src={image} sizes="100vw" strength={14} className="size-full" />
         </div>
       )}
       {image && <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-navy via-navy/85 to-navy" />}
-      <div className="relative grid gap-16 lg:grid-cols-2 lg:gap-20">
+      <div className="relative mx-auto grid max-w-[90rem] gap-6 lg:grid-cols-2 lg:gap-8">
         {columns.map((col) => (
-          <div key={col.title}>
-            <SplitReveal as="h2" className="text-[clamp(2rem,3.6vw,3.5rem)] leading-[1.05]">
+          <div key={col.title} className="rounded-2xl border border-white/15 bg-white/[0.06] p-6 backdrop-blur-sm sm:p-8">
+            <SplitReveal as="h2" className="text-[clamp(1.65rem,3vw,2.5rem)] leading-[1.1] text-white">
               {col.title}
             </SplitReveal>
-            {col.intro && <p className="mt-4 max-w-lg text-lg leading-relaxed text-white/75">{col.intro}</p>}
-            <Reveal stagger={0.07} y={24} className="mt-10 border-t border-white/15">
+            {col.intro && <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/80 sm:text-base">{col.intro}</p>}
+            <Reveal stagger={0.05} y={18} className="mt-6 divide-y divide-white/12 border-t border-white/15">
               {col.items.map((item) => (
-                <div key={item} className="group flex gap-4 border-b border-white/15 py-4 text-[17px] leading-relaxed text-white/90 transition-colors hover:text-white md:text-lg">
-                  <span aria-hidden className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-kooo-mint text-navy transition-transform duration-500 group-hover:scale-125">
-                    <Check className="size-3.5" strokeWidth={3} />
+                <div key={item} className="flex items-start gap-3.5 py-3.5 text-[15px] leading-relaxed text-white/90 sm:text-base">
+                  <span aria-hidden className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-white text-navy">
+                    <Check className="size-3.5" strokeWidth={2.75} />
                   </span>
-                  <span className="transition-transform duration-500 group-hover:translate-x-1">{item}</span>
+                  <span>{item}</span>
                 </div>
               ))}
             </Reveal>
@@ -174,14 +200,14 @@ export function PageFaqs({
     <section className="relative z-10 px-6 py-16 md:px-8 md:py-24">
       <div className="mx-auto grid max-w-[90rem] items-start gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
         <div className="lg:sticky lg:top-[14svh]">
-          <SplitReveal as="h2" className="text-[clamp(2rem,3.6vw,3.5rem)] leading-[1.05]">
+          <SplitReveal as="h2" className="text-[clamp(1.85rem,3.6vw,3.25rem)] leading-[1.08]">
             {title}
           </SplitReveal>
-          {text && <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground md:text-lg">{text}</p>}
-          <Link href="/faqs" className="mt-4 inline-block border-b border-navy/40 pb-0.5 font-button text-sm text-navy transition-colors hover:border-navy md:text-base">
+          {text && <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground sm:text-lg">{text}</p>}
+          <Link href="/faqs" className="mt-4 inline-block border-b border-navy/40 pb-0.5 font-button text-sm text-navy transition-colors hover:border-navy sm:text-base">
             More questions in our FAQs
           </Link>
-          {image && <ParallaxImage src={image} sizes="(min-width: 1024px) 36vw, 100vw" className="mt-6 hidden aspect-[16/9] rounded-xl lg:block" />}
+          {image && <ParallaxImage src={image} sizes="(min-width: 1024px) 36vw, 100vw" className="mt-6 hidden aspect-[16/9] rounded-2xl lg:block" />}
         </div>
         <div className="lg:pt-1">
           <Accordion items={items.map((f) => ({ title: f.question, content: f.answer }))} defaultOpen={0} />
@@ -197,60 +223,73 @@ export type RelatedCard = { title: string; text: string; href: string; image: st
 export function RelatedCards({ title, text, cards }: { title: string; text?: string; cards: RelatedCard[] }) {
   if (!cards.length) return null;
   return (
-    <section className="relative z-10 px-6 pb-24 md:px-8 md:pb-32">
-      <SectionIntro title={title} text={text} />
-      <Reveal stagger={0.08} className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((card) => (
-          <Link key={card.href} href={card.href} className="group block">
-            <div className="relative">
-              <ImageReveal src={card.image} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3]" />
-              <span aria-hidden className="absolute inset-0 bg-navy/0 transition-colors duration-500 group-hover:bg-navy/25" />
-            </div>
-            <div className="mt-4 flex items-start justify-between gap-4">
-              <div>
-                {card.tag && <p className="mb-1 text-sm uppercase tracking-[0.16em] text-kooo-green-dark">{card.tag}</p>}
-                <h3 className="text-xl leading-snug md:text-2xl">{card.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{card.text}</p>
+    <section className="relative z-10 px-6 pb-16 md:px-8 md:pb-24">
+      <div className="mx-auto max-w-[90rem]">
+        <SectionIntro title={title} text={text} />
+        <Reveal stagger={0.07} className="mt-8 grid gap-6 sm:grid-cols-2 md:mt-10 lg:grid-cols-4">
+          {cards.map((card) => (
+            <Link
+              key={card.href}
+              href={card.href}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white transition-[border-color,box-shadow] duration-300 hover:border-navy/25 hover:shadow-[0_14px_34px_-22px_rgba(10,31,68,0.28)]"
+            >
+              <div className="relative overflow-hidden">
+                <ImageReveal src={card.image} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3]" />
               </div>
-              <ArrowBox className="mt-1 shrink-0" />
-            </div>
-          </Link>
-        ))}
-      </Reveal>
+              <div className="flex flex-1 items-start justify-between gap-3 p-5">
+                <div>
+                  {card.tag && (
+                    <p className="mb-1.5 font-button text-xs font-medium uppercase tracking-[0.16em] text-navy/55">
+                      {card.tag}
+                    </p>
+                  )}
+                  <h3 className="text-xl leading-snug text-navy">{card.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">{card.text}</p>
+                </div>
+                <ArrowBox className="mt-0.5 shrink-0" />
+              </div>
+            </Link>
+          ))}
+        </Reveal>
+      </div>
     </section>
   );
 }
 
 /**
- * Large photo cards with the title over the image; the photo zooms and a navy wash
- * deepens on hover. Used for hub pages (industries, insurance categories).
+ * Large photo cards with clearly readable title and summary; used on the Industries hub page.
  */
 export function PhotoCardGrid({ cards }: { cards: RelatedCard[] }) {
   return (
-    <Reveal stagger={0.06} className="grid grid-flow-dense gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
+    <Reveal stagger={0.05} className="mx-auto grid max-w-[90rem] grid-flow-dense gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((card, i) => (
         <Link
           key={card.href}
           href={card.href}
-          className={cn("group relative isolate block overflow-hidden bg-navy", i % 5 === 0 ? "aspect-[4/5] sm:row-span-2 sm:aspect-auto" : "aspect-[4/3]")}
+          className={cn(
+            "group relative isolate block overflow-hidden rounded-2xl bg-navy",
+            i % 5 === 0 ? "aspect-[4/3] sm:row-span-2 sm:aspect-auto sm:min-h-[26rem]" : "aspect-[4/3]",
+          )}
         >
           <Image
             src={card.image}
             alt=""
             fill
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="-z-10 object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
+            className="-z-10 object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/40 to-navy/5 transition-opacity duration-700 group-hover:opacity-90" />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy/95 via-navy/55 to-navy/15" />
           <div className="flex h-full flex-col justify-between p-5 text-white md:p-7">
-            <span className="self-start rounded-full bg-white/15 px-3 py-1 text-sm tabular-nums ring-1 ring-white/25 backdrop-blur-sm">{String(i + 1).padStart(2, "0")}</span>
+            <span className="self-start rounded-full bg-white/90 px-3 py-1 font-button text-xs font-semibold tabular-nums text-navy">
+              {String(i + 1).padStart(2, "0")}
+            </span>
             <div>
-              <h3 className="text-2xl leading-tight text-white md:text-3xl">{card.title}</h3>
-              <p className="mt-2 max-h-0 overflow-hidden text-[15px] leading-relaxed text-white/85 opacity-0 transition-all duration-700 group-hover:max-h-40 group-hover:opacity-100 max-md:max-h-40 max-md:opacity-100">
+              <h3 className="text-2xl leading-tight text-white md:text-[1.75rem]">{card.title}</h3>
+              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/85 sm:text-[15px]">
                 {card.text}
               </p>
-              <span className="mt-4 inline-flex items-center gap-2 font-button text-kooo-mint">
-                Explore <span aria-hidden className="transition-transform duration-500 group-hover:translate-x-1.5">→</span>
+              <span className="mt-4 inline-flex items-center gap-2 font-button text-sm font-medium text-white">
+                Explore <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
               </span>
             </div>
           </div>

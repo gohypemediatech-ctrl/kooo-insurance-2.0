@@ -1,85 +1,104 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { gsap, useGSAP, EASE_OUT } from "@/lib/gsap";
+import { gsap, EASE_OUT } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/ui-store";
 import { ArrowBox } from "@/components/ui/arrow-box";
 import { cn } from "@/lib/utils";
 
 type Row = { title: string; description: string; href?: string; image?: string };
 
-// Scannable service-detail cards: numbered badge + title on the left, description on the right.
-// Rows with photos show a preview that follows the cursor on desktop, and a rounded thumbnail on mobile.
+// Scannable service-detail cards: inline thumbnail (when provided) + number badge + title
+// on the left, description and arrow on the right. No floating overlays blocking text.
 export function ListRows({ items }: { items: Row[] }) {
   const ref = useRef<HTMLDivElement>(null);
-  const preview = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<number | null>(null);
-  const hasImages = items.some((i) => i.image);
 
-  useGSAP(
-    () => {
-      if (preview.current) gsap.set(preview.current, { xPercent: -50, yPercent: -50, scale: 0.6 });
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>("[data-row]").forEach((row, i) => {
-          gsap.from(row, {
-            y: 20,
-            opacity: 0,
-            duration: 0.65,
-            delay: Math.min(i * 0.04, 0.2),
-            ease: EASE_OUT,
-            scrollTrigger: { trigger: row, start: "top 92%", once: true },
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    const rows = Array.from(el.querySelectorAll<HTMLElement>("[data-row]"));
+    if (!rows.length) return;
+
+    const ctx = gsap.context(() => {}, el);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const target = entry.target as HTMLElement;
+          io.unobserve(target);
+          ctx.add(() => {
+            gsap.fromTo(
+              target,
+              { y: 16, opacity: 0.2 },
+              { y: 0, opacity: 1, duration: 0.55, ease: EASE_OUT, clearProps: "transform,opacity" },
+            );
           });
         });
-      });
-    },
-    { scope: ref },
-  );
+      },
+      { rootMargin: "0px 0px -4% 0px", threshold: 0.01 },
+    );
 
-  // The preview eases towards the cursor rather than snapping to it.
-  const move = (e: React.PointerEvent) => {
-    if (!hasImages || e.pointerType !== "mouse" || !preview.current || !ref.current) return;
-    const box = ref.current.getBoundingClientRect();
-    gsap.to(preview.current, { x: e.clientX - box.left, y: e.clientY - box.top, duration: 0.6, ease: "power3.out", overwrite: "auto" });
-  };
-  const show = (i: number | null) => {
-    setActive(i);
-    if (!preview.current) return;
-    gsap.to(preview.current, { scale: i === null ? 0.6 : 1, opacity: i === null ? 0 : 1, duration: 0.5, ease: "power3.out" });
-  };
+    rows.forEach((row) => {
+      const rect = row.getBoundingClientRect();
+      if (rect.height > 0 && rect.top >= window.innerHeight * 0.92) {
+        io.observe(row);
+      }
+    });
+
+    return () => {
+      io.disconnect();
+      ctx.revert();
+    };
+  }, [items]);
 
   return (
-    <div ref={ref} className="relative" onPointerMove={move} onPointerLeave={() => show(null)}>
+    <div ref={ref} className="relative">
       <ul className="space-y-3">
         {items.map((item, i) => {
           const body = (
             <>
-              <div className="relative flex items-center gap-3.5 md:items-start">
-                <span className="inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-lg bg-navy/[0.06] font-button text-xs font-semibold tabular-nums text-navy transition-colors duration-300 group-hover:bg-navy group-hover:text-white md:mt-0.5">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="font-heading text-xl leading-snug text-navy md:text-[1.45rem]">{item.title}</h3>
-                {item.image && (
-                  <span className="relative ml-auto size-14 shrink-0 overflow-hidden rounded-xl md:hidden">
-                    <Image src={item.image} alt="" fill sizes="56px" className="object-cover" />
+              <div className="relative flex items-center gap-3.5 md:gap-4">
+                {item.image ? (
+                  <span className="relative h-14 w-20 shrink-0 overflow-hidden rounded-xl bg-navy/5 sm:h-16 sm:w-24 md:h-[4.5rem] md:w-28">
+                    <Image
+                      src={item.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 768px) 112px, 96px"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                  </span>
+                ) : (
+                  <span className="inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-lg bg-navy/[0.06] font-button text-xs font-semibold tabular-nums text-navy transition-colors duration-300 group-hover:bg-navy group-hover:text-white">
+                    {String(i + 1).padStart(2, "0")}
                   </span>
                 )}
+                <div className="min-w-0">
+                  {item.image && (
+                    <span className="mb-1 block font-button text-[11px] font-semibold uppercase tracking-[0.14em] tabular-nums text-navy/45">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                  )}
+                  <h3 className="font-heading text-lg leading-snug text-navy sm:text-xl md:text-[1.4rem]">{item.title}</h3>
+                </div>
               </div>
-              <div className="relative flex items-center justify-between gap-5 pl-[3.35rem] md:pl-0">
-                <p className="max-w-2xl text-[15px] leading-relaxed text-ink/75 md:text-base">{item.description}</p>
+              <div className="relative flex items-center justify-between gap-5 pl-0">
+                <p className="max-w-2xl text-[15px] leading-relaxed text-ink/75 sm:text-base">{item.description}</p>
                 {item.href && <ArrowBox className="hidden shrink-0 md:inline-flex" />}
               </div>
             </>
           );
           const rowClass = cn(
-            "group relative grid gap-2.5 rounded-2xl border border-navy/10 bg-white px-5 py-5 outline-none transition-[border-color,box-shadow,background-color] duration-300 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.35fr)] md:items-center md:gap-8 md:px-7 md:py-6",
+            "group relative grid gap-3 rounded-2xl border border-navy/10 bg-white px-4 py-4 outline-none transition-[border-color,box-shadow,background-color] duration-300 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] md:items-center md:gap-8 md:px-6 md:py-5",
             item.href
               ? "hover:border-navy/30 hover:shadow-[0_14px_34px_-22px_rgba(10,31,68,0.3)] focus-visible:border-navy focus-visible:ring-2 focus-visible:ring-navy/20"
               : "hover:border-navy/20 hover:shadow-[0_12px_28px_-24px_rgba(10,31,68,0.22)]",
           );
           return (
-            <li key={item.title} data-row onPointerEnter={(e) => e.pointerType === "mouse" && hasImages && show(item.image ? i : null)}>
+            <li key={item.title} data-row>
               {item.href ? (
                 <Link href={item.href} className={rowClass}>
                   {body}
@@ -91,27 +110,6 @@ export function ListRows({ items }: { items: Row[] }) {
           );
         })}
       </ul>
-
-      {hasImages && (
-        <div
-          ref={preview}
-          aria-hidden
-          className="pointer-events-none absolute left-0 top-0 z-20 hidden h-56 w-76 overflow-hidden rounded-2xl opacity-0 shadow-2xl md:block"
-        >
-          {items.map((item, i) =>
-            item.image ? (
-              <Image
-                key={item.title}
-                src={item.image}
-                alt=""
-                fill
-                sizes="304px"
-                className={cn("object-cover transition-[opacity,scale] duration-500", active === i ? "scale-100 opacity-100" : "scale-110 opacity-0")}
-              />
-            ) : null,
-          )}
-        </div>
-      )}
     </div>
   );
 }
