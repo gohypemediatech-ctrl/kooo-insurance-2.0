@@ -71,29 +71,34 @@ export function NumberedRows({ title, intro, items }: NumberedRowsProps) {
           )}
         </div>
 
-        <ol className="space-y-3.5">
+        <ol className="divide-y divide-navy/10 overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-[0_12px_32px_-24px_rgba(10,31,68,0.18)]">
           {items.map((item, i) => (
             <li
               key={item.title ?? item.text}
               data-row
-              className="group relative flex flex-col gap-3 rounded-2xl border border-navy/10 bg-white p-5 transition-[border-color,box-shadow] duration-300 hover:border-navy/25 hover:shadow-[0_14px_34px_-22px_rgba(10,31,68,0.28)] sm:flex-row sm:items-start sm:gap-5 md:p-6"
+              className="group relative p-5 transition-colors duration-200 hover:bg-navy/[0.02] md:px-7 md:py-6"
             >
-              <span className="inline-flex h-9 w-11 shrink-0 items-center justify-center rounded-xl bg-navy/[0.06] font-button text-sm font-semibold tabular-nums text-navy transition-colors duration-300 group-hover:bg-navy group-hover:text-white">
-                {String(i + 1).padStart(2, "0")}
-              </span>
               {item.title ? (
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-heading text-xl leading-snug text-navy md:text-[1.4rem]">
+                <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2.5 sm:gap-x-5 sm:gap-y-1.5">
+                  <span className="inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-lg bg-navy/[0.06] font-button text-xs font-semibold tabular-nums text-navy">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="font-heading text-xl leading-snug text-navy md:text-[1.35rem]">
                     {item.title}
                   </h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-ink/75 md:text-base">
+                  <p className="col-span-2 text-[15px] leading-relaxed text-ink/75 sm:col-span-1 sm:col-start-2 sm:text-base">
                     {item.text}
                   </p>
                 </div>
               ) : (
-                <p className="self-center text-base leading-relaxed text-ink/85 md:text-lg">
-                  {item.text}
-                </p>
+                <div className="flex items-start gap-3.5 sm:gap-5">
+                  <span className="inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-lg bg-navy/[0.06] font-button text-xs font-semibold tabular-nums text-navy">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <p className="self-center text-base leading-relaxed text-ink/85 sm:text-lg">
+                    {item.text}
+                  </p>
+                </div>
               )}
             </li>
           ))}

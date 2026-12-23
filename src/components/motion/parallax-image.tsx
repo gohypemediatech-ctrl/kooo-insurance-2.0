@@ -11,23 +11,35 @@ type ParallaxImageProps = {
   alt?: string;
   sizes: string;
   className?: string;
-  /** How far the photo drifts inside its frame while scrolling, in percent. */
+  /** How far the photo drifts while scrolling (only used in `background` fill mode). */
   strength?: number;
   /** Navy wash over the photo, for text laid on top. */
   shade?: boolean;
+  /** Full-bleed background fill mode (crops to cover its parent). Omit to show the full photo at its natural aspect ratio without cropping. */
+  background?: boolean;
   children?: React.ReactNode;
 };
 
 /**
- * Photo that sits cleanly in frame (always visible) and drifts smoothly inside
- * its frame as the page scrolls (parallax). Children are laid over the photo.
+ * Displays the real photo cleanly without cropping at its natural aspect ratio
+ * by default. When `background` is set (e.g. a decorative backdrop behind dark
+ * panels), fills and scrubs smoothly inside its frame.
  */
-export function ParallaxImage({ src, alt = "", sizes, className, strength = 10, shade, children }: ParallaxImageProps) {
+export function ParallaxImage({
+  src,
+  alt = "",
+  sizes,
+  className,
+  strength = 10,
+  shade,
+  background = false,
+  children,
+}: ParallaxImageProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
+    if (!el || !background || prefersReducedMotion()) return;
     const move = el.querySelector("[data-px-move]");
     if (!move) return;
 
@@ -40,7 +52,24 @@ export function ParallaxImage({ src, alt = "", sizes, className, strength = 10, 
     }, el);
 
     return () => ctx.revert();
-  }, [strength]);
+  }, [strength, background]);
+
+  if (!background) {
+    return (
+      <div ref={ref} className={cn("relative overflow-hidden", className)}>
+        <Image
+          src={src}
+          alt={alt}
+          width={1600}
+          height={1200}
+          sizes={sizes}
+          className="block h-auto w-full"
+        />
+        {shade && <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/30 to-navy/10" />}
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div ref={ref} className={cn("relative overflow-hidden bg-navy", className)}>

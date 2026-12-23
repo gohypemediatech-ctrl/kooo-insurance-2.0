@@ -44,7 +44,7 @@ export function Statement({ label, text, image }: { label: string; text: string;
                 {text}
               </SplitReveal>
             </div>
-            <ParallaxImage src={image} sizes="(min-width: 1024px) 38vw, 100vw" className="aspect-[16/10] rounded-2xl lg:aspect-[4/3]" />
+            <ParallaxImage src={image} sizes="(min-width: 1024px) 38vw, 100vw" className="rounded-2xl" />
           </>
         ) : (
           <>
@@ -137,7 +137,7 @@ export function TileList({
         {image ? (
           <div className="grid gap-6 lg:grid-cols-[0.85fr_1.45fr] lg:gap-10">
             <div className="lg:sticky lg:top-[14svh] lg:self-start">
-              <ParallaxImage src={image} sizes="(min-width: 1024px) 36vw, 100vw" className="aspect-[16/10] rounded-2xl lg:aspect-[4/5]" />
+              <ParallaxImage src={image} sizes="(min-width: 1024px) 36vw, 100vw" className="rounded-2xl" />
             </div>
             {tiles}
           </div>
@@ -155,7 +155,7 @@ export function ChecklistPanel({ columns, image }: { columns: { title: string; i
     <section className="on-dark relative z-10 overflow-hidden bg-navy px-6 py-16 md:px-8 md:py-24">
       {image && (
         <div aria-hidden className="absolute inset-0 opacity-20 mix-blend-luminosity">
-          <ParallaxImage src={image} sizes="100vw" strength={14} className="size-full" />
+          <ParallaxImage src={image} sizes="100vw" strength={14} background className="size-full" />
         </div>
       )}
       {image && <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-navy via-navy/85 to-navy" />}
@@ -207,7 +207,7 @@ export function PageFaqs({
           <Link href="/faqs" className="mt-4 inline-block border-b border-navy/40 pb-0.5 font-button text-sm text-navy transition-colors hover:border-navy sm:text-base">
             More questions in our FAQs
           </Link>
-          {image && <ParallaxImage src={image} sizes="(min-width: 1024px) 36vw, 100vw" className="mt-6 hidden aspect-[16/9] rounded-2xl lg:block" />}
+          {image && <ParallaxImage src={image} sizes="(min-width: 1024px) 36vw, 100vw" className="mt-6 hidden rounded-2xl lg:block" />}
         </div>
         <div className="lg:pt-1">
           <Accordion items={items.map((f) => ({ title: f.question, content: f.answer }))} defaultOpen={0} />
